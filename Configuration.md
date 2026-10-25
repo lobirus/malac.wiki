@@ -2,7 +2,7 @@
 
 Ask malac: "switch to lora/smart", "add OpenRouter as a provider with my key", "allow cargo commands without asking". It changes its own configuration with the `malac_configure` tool, asking for approval first.
 
-`~/.malac/config.toml` for you, `.malac/config.toml` for a project, `AGENTS.md` (or `MALAC.md`, `CLAUDE.md`) for instructions. See [docs/configuration.md](Configuration) and [examples/config.toml](https://github.com/lobirus/malac/blob/main/examples/config.toml).
+`~/.malac/config.toml` for you, `.malac/config.toml` for a project, `AGENTS.md` (or `MALAC.md`, `CLAUDE.md`) for instructions. See [examples/config.toml](https://github.com/lobirus/malac/blob/main/examples/config.toml).
 
 Configuration is TOML, merged in this order (later wins, tables merge key by key):
 
