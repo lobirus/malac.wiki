@@ -15,11 +15,11 @@ What rules do **not** do: they match the text of a call, not its effect. An agen
 
 ## Cloned repositories
 
-A repository can contain a `.malac/config.toml`. To keep "clone and run malac" safe, a project file **cannot set** `mode`, `providers`, `mcp`, `control` or `permissions`. malac ignores those keys and prints a warning. Only `trust_project_config = true` in your user config lifts this, for every project, so leave it off unless you trust every repository you work in.
+A repository can contain a `.malac/config.toml`. To keep "clone and run malac" safe, a project file **cannot set** `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web` or `update`. malac ignores those keys and prints a warning. The first five could run programs or widen permissions; the last three could, for example, point memory recall at another host with a key from your environment as its token, or expose the web UI on your network. Only `trust_project_config = true` in your user config lifts this, for every project, so leave it off unless you trust every repository you work in.
 
 A project can still contribute:
 
-- other configuration keys, such as `model`, `[models.…]`, `[memory]`, `[agents]`, `[ui]`, `[web]` and `[profiles.…]`,
+- other configuration keys, such as `model`, `small_model`, `[models.…]`, `[agents]`, `[ui]` and `[profiles.…]`,
 - instruction files (`AGENTS.md`, `MALAC.md`, `CLAUDE.md`), agent types, skills and project memories, which become part of the prompt.
 
 Instructions in a repository can steer the model like any text it reads, and the permission checks are what stand between them and your machine. In a repository you don't trust, read its `.malac/` directory and instruction files first, and stay in `ask` mode.
@@ -42,7 +42,6 @@ Instructions in a repository can steer the model like any text it reads, and the
 - Bound to `127.0.0.1` by default, with a random per-run token required for every API call and the event stream.
 - When bound to loopback, requests must name a loopback host, which blocks DNS rebinding.
 - `--remote` listens on all interfaces over **plain HTTP**. The token still protects it, but anyone who sees the URL can control malac, and traffic is not encrypted. Use an SSH tunnel or a TLS reverse proxy instead on networks you don't control.
-- A project file can set `[web]` keys, so check them when a repository unexpectedly starts the web UI.
 
 ## Control service
 
@@ -56,7 +55,7 @@ A stdio MCP server is a program malac starts with your environment; a remote one
 
 ## Subagents
 
-Subagents share the session's permission policy and ask through the same prompts, labelled with their name. `read_only` limits a subagent to Safe tools; subagents it starts are not read-only unless it asks for that. Agent types with a `tools` list are limited to those tools.
+Subagents share the session's permission policy and ask through the same prompts, labelled with their name. `read_only` limits a subagent to Safe tools, and every subagent it starts is read-only too, so it cannot get around the limit by delegating. Agent types with a `tools` list are limited to those tools.
 
 ## Updates
 

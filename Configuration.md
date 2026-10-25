@@ -14,7 +14,7 @@ malac is configured with TOML. Files are merged in this order; later sources win
 
 > [!WARNING]
 > **Project files are restricted**
-> A project file cannot set `mode`, `providers`, `mcp`, `control` or `permissions`: cloning a repository should never be enough to run commands or widen permissions. malac ignores those keys with a warning. Set `trust_project_config = true` in your user config to lift this.
+> A project file cannot set `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web` or `update`: cloning a repository should never be enough to run commands, widen permissions or send your credentials elsewhere. malac ignores those keys with a warning. Set `trust_project_config = true` in your user config to lift this.
 
 A complete example lives in the repository at [`examples/config.toml`](https://github.com/lobirus/malac/blob/main/examples/config.toml). You can also change any key by [asking malac](Configure-malac-by-asking) or in the [web UI](Web-UI).
 
@@ -132,6 +132,8 @@ The service itself reads `~/.malac/control.toml`; its keys are listed in [Comput
 
 ## `[memory]`
 
+Not allowed in project files.
+
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `enabled` | bool | `true` | Memory tools and the memory index in the system prompt |
@@ -176,6 +178,8 @@ See [Subagents](Subagents).
 
 ## `[web]`
 
+Not allowed in project files.
+
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `enabled` | bool | `false` | Serve the web UI with every interactive terminal session |
@@ -184,6 +188,8 @@ See [Subagents](Subagents).
 | `port` | integer | `7700` | Web UI port |
 
 ## `[update]`
+
+Not allowed in project files.
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
@@ -203,7 +209,8 @@ See [Updating](Updating).
 | `~/.malac/agents/*.md`, `<project>/.malac/agents/*.md` | [Agent types](Writing-agent-types-and-skills) |
 | `~/.malac/skills/<name>/SKILL.md`, `~/.claude/skills/<name>/SKILL.md`, and the same under `<project>/.malac/` and `<project>/.claude/` | [Skills](Writing-agent-types-and-skills#skills) |
 | `AGENTS.md`, `MALAC.md` or `CLAUDE.md` | Instructions, read from `~/.malac/` and every directory from the project root down to the working directory (the first of the three found in each) |
-| `~/.malac/history.txt` | Line-mode prompt history |
+| `~/.malac/history.txt` | Prompt history, shared by the terminal UI and the line mode |
+| `~/.malac/malac.log` | Log output while the full-screen terminal UI is open |
 | `~/.malac/update.json` | Cached update check |
 | `~/.malac/browser/<profile>/` | Browser profile data |
 | `~/.malac/logs/` | Output of background shell commands |

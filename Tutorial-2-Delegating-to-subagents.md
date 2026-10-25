@@ -84,7 +84,7 @@ You need malac with a working provider, from [tutorial 1](Tutorial-1-Your-first-
    malac --web
    ```
 
-   The terminal UI opens, and the web segment of its status line shows that the web UI is serving this session. Its address includes a per-run token; the **Web** menu shows it (in the line mode, `malac --plain --web` prints it at start-up as `web UI: http://127.0.0.1:7700/?token=…`). Open it in your browser.
+   The terminal UI opens. The welcome screen lists the web UI's address next to `web`, with its per-run token; click it (or the `web` segment in the status line) to copy it, and open it in your browser. The **Web** menu shows it too, with **Copy URL**. Without `--web`, **Web → Serve on this machine** starts it at any time. (In the line mode, `malac --plain --web` prints the address at start-up as `web UI: http://127.0.0.1:7700/?token=…`.)
 
 2. **Ask for parallel work.** Be explicit about the split; it helps the agent write complete briefs:
 
@@ -96,7 +96,7 @@ You need malac with a working provider, from [tutorial 1](Tutorial-1-Your-first-
    python3 -m unittest. Then summarize both reports.
    ```
 
-3. **Approve the refactor's edits.** In `ask` mode, the refactor subagent asks before editing and before running the tests. Its dialogs are labelled with its name, so you can tell them from the main agent's. The research subagent is read-only and never asks. Choose **Always** for the edits to let the refactor proceed through all four files.
+3. **Approve the refactor's edits.** In `ask` mode, the refactor subagent asks before editing and before running the tests. Its dialogs say `refactor wants to run edit`, so you can tell them from the main agent's. The research subagent is read-only and never asks. Press <kbd>a</kbd> (**Always**) on the first edit to let the refactor proceed through all four files, and <kbd>y</kbd> (**Allow**) for the test run.
 
    You can answer in the terminal or in the web UI; the first answer wins.
 
@@ -105,13 +105,16 @@ You need malac with a working provider, from [tutorial 1](Tutorial-1-Your-first-
 
 While they work, look at the same tree in three places.
 
-**In the terminal UI**, each subagent has a card that streams its steps. Expand one to follow its transcript. The **Agents** menu, or `/agents`, shows the tree:
+**In the terminal UI**, each subagent has a live card in the transcript with its current step:
 
 ```text
-› /agents
-research 019a2b40-… Running — grep round\(
-refactor 019a2b40-… Running — edit cart.py
+⠋ research  lora/default                                   8s ›
+  └ grep round\(
+⠋ refactor  lora/default                                   8s ›
+  └ edit cart.py
 ```
+
+Click a card (or press <kbd>Tab</kbd>, select it and press <kbd>Enter</kbd>) to open that subagent's own transcript, with a breadcrumb above it; <kbd>Esc</kbd> takes you back. On a wide terminal the sidebar lists the tree with each agent's step; <kbd>Ctrl</kbd>+<kbd>G</kbd> toggles it. <kbd>F3</kbd> opens the agents view, where <kbd>Enter</kbd> opens an agent, <kbd>Tab</kbd> opens it in a tab of its own and <kbd>Ctrl</kbd>+<kbd>X</kbd> stops it. The status line counts the running agents (`⠋ 2 agents`), and a click there opens the same view. When a card finishes, it shows `◆ done` and the first line of its report.
 
 In the line mode, each subagent step is one indented line:
 

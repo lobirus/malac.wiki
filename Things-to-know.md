@@ -8,7 +8,7 @@
 
 **Autopilot means autopilot.** With `-y`, the agent runs commands and edits files without asking. Deny rules still apply, but they are pattern matches, not a sandbox. Use it in repositories you can restore. See [Permissions and autopilot](Permissions-and-autopilot).
 
-**Project config is restricted.** A repository's `.malac/config.toml` cannot set the mode, providers, MCP servers, control service or permissions unless you set `trust_project_config = true`. Cloning a repository is never enough to make malac run its commands. See [Security model](Security-model).
+**Project config is restricted.** A repository's `.malac/config.toml` cannot set the mode, providers, MCP servers, control service, permissions, memory, web UI or update settings unless you set `trust_project_config = true`. Cloning a repository is never enough to make malac run its commands. See [Security model](Security-model).
 
 **Your data stays local.** Transcripts are JSONL files in `~/.malac/sessions` and memories are Markdown files, both readable and deletable. Anything you paste into a prompt, including an API key, ends up in that session's transcript. Prefer `api_key_env` or `malac provider add --api-key-stdin`.
 
@@ -22,7 +22,9 @@
 
 **Models without vision** get screenshots described by `vision_model` when you mark them `vision = false`.
 
-**Inside tmux or byobu**, mouse clicks reach the terminal UI only with `set -g mouse on`. Everything also works from the keyboard.
+**Inside tmux or byobu**, mouse clicks reach the terminal UI only with `set -g mouse on`, and copying needs `set -g set-clipboard on`. Everything also works from the keyboard.
+
+**Alt shortcuts on macOS** need the Option key to send Meta (a setting in Terminal.app and iTerm2), and the function keys may need <kbd>Fn</kbd>. See [Terminal notes](The-terminal-UI#terminal-notes).
 
 ## Questions
 
@@ -59,11 +61,11 @@ malac config show    # the merged result, defaults included
 
 ### Why did malac ignore a key in my project's `.malac/config.toml`?
 
-The key is one a project may not set (`mode`, `providers`, `mcp`, `control`, `permissions`). Move it to `~/.malac/config.toml`. The warning names the key and the file.
+The key is one a project may not set (`mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web`, `update`). Move it to `~/.malac/config.toml`. The warning names the key and the file.
 
 ### How do I see what a subagent did?
 
-In the terminal, `/agents`; in the web UI, click it in the agent tree; afterwards, `malac sessions show <id>` prints a session with all of its subagents.
+In the terminal UI, <kbd>F3</kbd> (or `/agents`) opens the agents view, and every subagent card opens its transcript; in the line mode, `/agents` prints the tree; in the web UI, click it in the agent tree; afterwards, `malac sessions show <id>` prints a session with all of its subagents.
 
 ### The conversation got long. Do I need to start over?
 

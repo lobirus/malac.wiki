@@ -43,7 +43,7 @@ With `max_depth = 2`, the main agent can start subagents, and they can start the
 ## What a subagent gets
 
 - A fresh context with the brief as its first message, and a system prompt that tells it it is a subagent.
-- The same tools as the main agent, minus the delegation tools at the depth limit. With `read_only`, only Safe tools: reading, searching, memory, the todo list, `malac_settings` and delegation. (`read_only` applies to that subagent; subagents it starts are read-only only if it asks for that.) With an agent type, the tools that type lists.
+- The same tools as the main agent, minus the delegation tools at the depth limit. With `read_only`, only Safe tools: reading, searching, memory, the todo list, `malac_settings` and delegation; any subagent it starts is read-only too. With an agent type, the tools that type lists.
 - The model from `model`, else from the agent type, else the main model.
 - The same working directory, configuration, memory and MCP servers.
 
@@ -61,7 +61,7 @@ Everything a subagent does is an event on the same bus as the main agent, so eve
   ✓ tests finished
 ```
 
-The [terminal UI](The-terminal-UI) shows a card per subagent that you can expand. `/agents` prints the tree with each agent's status and current activity.
+The [terminal UI](The-terminal-UI) shows a live card per subagent with its current step; click it (or select it and press <kbd>Enter</kbd>) to open its transcript, and <kbd>Esc</kbd> to come back. <kbd>F3</kbd> opens the agents view across all tabs, where <kbd>Enter</kbd> opens an agent, <kbd>Tab</kbd> opens it in a tab of its own and <kbd>Ctrl</kbd>+<kbd>X</kbd> stops it. The sidebar shows the tab's agent tree. In the line mode, `/agents` prints the tree with each agent's status and current activity.
 
 **Web UI.** The sidebar shows the agent tree; click a subagent to see its full live transcript. See [Web UI](Web-UI).
 

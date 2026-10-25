@@ -23,7 +23,7 @@ Source code and releases: https://github.com/lobirus/malac
 
 ## Using malac
 
-- [The terminal UI](The-terminal-UI): malac's full-screen terminal interface, with a menu bar, session tabs, a status footer and a function-key bar.
+- [The terminal UI](The-terminal-UI): malac's full-screen terminal interface, with a menu bar, session tabs, a sidebar, a status line and a function-key bar.
 - [Plain mode and scripting](Plain-mode-and-scripting): The line-based interface, one-shot prompts with -p, piping stdin, and JSON output for scripts and CI.
 - [Sessions](Sessions): Where malac keeps transcripts, how to continue and resume sessions, and how compaction works.
 - [Permissions and autopilot](Permissions-and-autopilot): Permission modes, allow and deny rules, and what autopilot does and does not protect you from.

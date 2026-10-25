@@ -63,7 +63,7 @@ malac --web        # interactive, with the web UI attached
 malac web --open   # web UI only, opened in your browser
 ```
 
-In a session, type a prompt and press Enter. Slash commands control the session:
+In a session, type a prompt and press Enter. The full-screen UI has menus (<kbd>F9</kbd>), a model picker (<kbd>F4</kbd>) and help (<kbd>F1</kbd>); see [The terminal UI](The-terminal-UI). Slash commands work in both interfaces:
 
 | Command | What it does |
 |---|---|

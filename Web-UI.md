@@ -18,7 +18,7 @@ malac --web          # an interactive terminal session, with the web UI attached
 malac web UI: http://127.0.0.1:7700/?token=3f9c…
 ```
 
-In a terminal session, `/web` starts serving it at any time and prints the URL. To serve it with every interactive terminal session:
+In a terminal session, `/web` starts serving it at any time; in the full-screen UI, so does **Web → Serve on this machine** (or **Serve on the network**). The address, with its token, then shows in the Web menu, the sidebar and the welcome screen, and a click on `web` in the status line copies it. To serve it with every interactive terminal session, in your user configuration (a project file cannot set `[web]`):
 
 ```toml
 [web]

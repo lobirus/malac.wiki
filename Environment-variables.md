@@ -7,7 +7,7 @@
 | Variable | Meaning |
 |---|---|
 | `MALAC_HOME` | malac's home directory instead of `~/.malac`: configuration, credentials, sessions, memory, browser profiles, logs. `malac-control` uses it too. |
-| `MALAC_LOG` | Log filter for stderr, in `tracing` syntax, for example `debug` or `malac_core=debug`. Default `warn`. |
+| `MALAC_LOG` | Log filter, in `tracing` syntax, for example `debug` or `malac_core=debug`. Default `warn`. Logs go to stderr, or to `~/.malac/malac.log` while the full-screen terminal UI is open. |
 | `MALAC_WEB_TOKEN` | Token for `malac web`, instead of a random one (same as `--token`) |
 | `MALAC_WEB_DIR` | Serve the web UI's files from this directory instead of the copies built into the binary, for UI development |
 | `MALAC_RELEASES` | Release download base for `malac update` and update checks, for mirrors. Default `https://github.com/lobirus/malac/releases`. |
@@ -15,6 +15,8 @@
 | `OPENAI_API_KEY` | Key for the built-in `openai` provider |
 | `SHELL` | The `bash` tool uses it when it is bash or zsh, else `/bin/sh` |
 | `TERM` | The full-screen terminal UI needs it set and not `dumb` |
+| `COLORTERM` | `truecolor` or `24bit` makes the terminal UI use 24-bit color; otherwise it uses the 256-color palette |
+| `NO_COLOR` | Any non-empty value turns the terminal UI's colors off |
 
 Provider keys can come from any variable you name with `api_key_env`, and MCP servers, the control service and Milvus read tokens from variables named with `token_env`. `${VAR}` references in MCP `command`, `args`, `env` and `headers` are expanded from the environment.
 

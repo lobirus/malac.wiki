@@ -81,6 +81,8 @@ The guide [Vector memory with Milvus](Vector-memory-with-Milvus) covers local Do
 
 ## Settings
 
+Memory settings go in your user configuration; a project's `.malac/config.toml` cannot set them.
+
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `memory.enabled` | bool | `true` | Memory tools and the index in the system prompt |

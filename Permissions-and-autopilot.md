@@ -99,7 +99,7 @@ deny = [
 
 ## Answering a prompt
 
-When a call needs approval you can **allow** it once, **always** allow it, or **deny** it. In the line mode the keys are <kbd>y</kbd>, <kbd>a</kbd> and <kbd>n</kbd>; the terminal UI and the web UI show buttons.
+When a call needs approval you can **allow** it once, **always** allow it, or **deny** it. The keys are <kbd>y</kbd>, <kbd>a</kbd> and <kbd>n</kbd> in both terminal interfaces; the full-screen UI and the web UI also show **Allow**, **Always** and **Deny** buttons.
 
 "Always" lasts for the rest of the session:
 
@@ -132,4 +132,4 @@ If nobody can answer (stdin is not a terminal and no web UI is attached), calls 
 
 ## Project configuration cannot widen permissions
 
-A repository's `.malac/config.toml` cannot set `mode`, `providers`, `mcp`, `control` or `permissions`. malac ignores those keys and prints a warning, so cloning a repository is never enough to make it run commands. Set `trust_project_config = true` in your user config to lift this for every project. See [Security model](Security-model).
+A repository's `.malac/config.toml` cannot set `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web` or `update`. malac ignores those keys and prints a warning, so cloning a repository is never enough to make it run commands, widen permissions or send your credentials elsewhere. Set `trust_project_config = true` in your user config to lift this for every project. See [Security model](Security-model).

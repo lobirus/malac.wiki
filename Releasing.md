@@ -41,4 +41,4 @@ xcrun stapler staple dist/malac-<version>-macos.pkg
 
 ## Homebrew
 
-`Formula/malac.rb` builds from `main` (`brew install --HEAD`). After the first tag, add a stable `url` pointing at `https://github.com/lobirus/malac/archive/refs/tags/v<version>.tar.gz` and its `sha256` (`curl -sL <url> | shasum -a 256`), so `brew install lobirus/malac/malac` works without `--HEAD`.
+`Formula/malac.rb` builds the tagged release from its source archive, so `brew install lobirus/malac/malac` installs it; `brew install --HEAD` builds `main`. For each release, point its `url` at `https://github.com/lobirus/malac/archive/refs/tags/v<version>.tar.gz` and update its `sha256` (`curl -sL <url> | shasum -a 256`).

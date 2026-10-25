@@ -25,7 +25,7 @@ Fixed `calc.py:2`: `add` returned `a - b`, now returns `a + b`. Verified with `p
 
 ## The line REPL
 
-`malac --plain` opens an interactive session with a `›` prompt. History is kept in `~/.malac/history.txt`. [Slash commands](Slash-commands) work as in the full-screen UI. Ctrl+C interrupts the current turn and every subagent it started; Ctrl+D exits.
+`malac --plain` opens an interactive session with a `›` prompt. History is kept in `~/.malac/history.txt`, shared with the full-screen UI. [Slash commands](Slash-commands) work as in the full-screen UI. Ctrl+C interrupts the current turn and every subagent it started; Ctrl+D exits.
 
 When a tool call needs approval, malac asks inline:
 

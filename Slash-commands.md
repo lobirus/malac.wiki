@@ -23,6 +23,7 @@ Type a slash command at the prompt of an interactive session. They work the same
 
 ## Notes
 
+- In the full-screen UI, `/model` without an argument opens the model picker, `/resume` without an id and `/sessions` open the session list, `/agents` opens the agents view, and `/help` the key reference. Typing `/` shows matching commands as you type.
 - `/model` with a new model applies from the next message. The model picker in the terminal UI and the model menu in the web UI do the same.
 - `/mode` changes the mode for the whole session, subagents included. `/mode yolo` and `/mode auto` mean `autopilot`.
 - `/cost` prints input, cached and output tokens and the cost: `input 3312 · cached 0 · output 366 · $0.0024`.
@@ -36,4 +37,4 @@ Type a slash command at the prompt of an interactive session. They work the same
 | <kbd>Ctrl</kbd>+<kbd>C</kbd> | Interrupt the current turn and every subagent it started |
 | <kbd>Ctrl</kbd>+<kbd>D</kbd> | Exit (line mode) |
 
-The terminal UI has more keys for its menus and tabs; see [The terminal UI](The-terminal-UI).
+The full-screen UI handles <kbd>Ctrl</kbd>+<kbd>C</kbd> differently: it stops a running turn, clears a prompt with text, and quits when pressed twice on an empty prompt. It has many more keys for its menus, tabs and transcript; see [The terminal UI](The-terminal-UI).
