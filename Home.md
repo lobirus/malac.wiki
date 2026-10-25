@@ -4,6 +4,8 @@
 
 Source code and releases: https://github.com/lobirus/malac
 
+Created by [lobirus](https://github.com/lobirus) and released under the MIT license.
+
 ## Getting started
 
 - [Introduction](Introduction): What malac is, what it can do, and where to start.
