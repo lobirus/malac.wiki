@@ -1,20 +1,115 @@
 # Installation
 
-Release builds (a macOS `.pkg` installer and `.tar.gz` archives for macOS and Linux) are published on [GitHub releases](https://github.com/lobirus/malac/releases). The install script uses the latest release when there is one for your machine, and otherwise builds from source (it needs Rust 1.86 or newer from [rustup.rs](https://rustup.rs) or `brew install rust`) and puts `malac` and `malac-control` in `~/.local/bin`:
+*Install malac with the install script, Homebrew, a release archive or the macOS installer, or build it from source.*
+
+malac ships as two binaries: `malac`, the agent, and `malac-control`, the [computer and browser control service](Computer-and-browser-control). Every install method below installs both.
+
+macOS is the primary platform and Linux is supported. Windows is untested.
+
+## Install script
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/lobirus/malac/main/install.sh | sh
 ```
 
-Set `MALAC_INSTALL_DIR` to install elsewhere, `MALAC_VERSION` to pick a release, `MALAC_FROM_SOURCE=1` to always build, `MALAC_REF` to build a branch or tag, or `MALAC_SOURCE=.` to build the checkout you are in. See [docs/releasing.md](Releasing) for making a release.
+The script downloads the latest [GitHub release](https://github.com/lobirus/malac/releases) for your machine and verifies it against the release's `SHA256SUMS`. Release archives exist for:
 
-With Homebrew:
+| Platform | Target |
+|---|---|
+| macOS, Apple silicon | `aarch64-apple-darwin` |
+| macOS, Intel | `x86_64-apple-darwin` |
+| Linux, x86-64 | `x86_64-unknown-linux-gnu` |
+
+When there is no release for your machine (or no release at all), the script builds malac from source instead. That needs Rust 1.86 or newer from [rustup.rs](https://rustup.rs) or `brew install rust`, and `git`. A source build takes a few minutes.
+
+The binaries go to `~/.local/bin`. If that directory is not on your `PATH`, the script tells you what to add to your shell profile:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+### Installer options
+
+Set these environment variables for the `sh` side of the pipe:
+
+| Variable | Default | Effect |
+|---|---|---|
+| `MALAC_INSTALL_DIR` | `~/.local/bin` | Where the binaries go |
+| `MALAC_VERSION` | latest | Release tag to install, for example `v0.2.0` |
+| `MALAC_FROM_SOURCE` | unset | Set to `1` to always build from source |
+| `MALAC_REF` | `main` | Branch or tag to build from source |
+| `MALAC_SOURCE` | unset | Build this local checkout instead of cloning, for example `.` |
+| `MALAC_RELEASES` | GitHub releases | Release download base URL, for mirrors |
+
+For example, to install a specific version into `/opt/malac/bin`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lobirus/malac/main/install.sh \
+  | MALAC_VERSION=v0.2.0 MALAC_INSTALL_DIR=/opt/malac/bin sh
+```
+
+## Homebrew
 
 ```bash
 brew tap lobirus/malac https://github.com/lobirus/malac
 brew install --HEAD lobirus/malac/malac
 ```
 
-From a checkout: `cargo install --path crates/malac && cargo install --path crates/malac-control`.
+The formula builds from the `main` branch, so it needs `--HEAD` for now. Homebrew installs are updated with `brew upgrade lobirus/malac/malac`, not with `malac update`.
 
-macOS is the primary platform and Linux is supported. Windows is untested.
+## Release archives and the macOS installer
+
+Each [release](https://github.com/lobirus/malac/releases) contains:
+
+| File | Contents |
+|---|---|
+| `malac-<version>-aarch64-apple-darwin.tar.gz` | macOS, Apple silicon |
+| `malac-<version>-x86_64-apple-darwin.tar.gz` | macOS, Intel |
+| `malac-<version>-macos.pkg` | Universal macOS installer; puts both binaries in `/usr/local/bin` |
+| `malac-<version>-x86_64-unknown-linux-gnu.tar.gz` | Linux, x86-64 |
+| `SHA256SUMS` | Checksums of every file |
+
+Each archive contains `malac` and `malac-control`. Unpack it and put both binaries in the same directory on your `PATH`; malac looks for `malac-control` next to itself first.
+
+> [!NOTE]
+> **Unsigned packages**
+> If a `.pkg` is not signed, Gatekeeper blocks it on first open. Right-click the file and choose **Open**. Because `/usr/local/bin` is not writable by your user, a `.pkg` install updates with the next installer or with `sudo malac update`.
+
+## From source
+
+From a checkout of the [repository](https://github.com/lobirus/malac):
+
+```bash
+cargo install --path crates/malac && cargo install --path crates/malac-control
+```
+
+This needs Rust 1.86 or newer.
+
+## Check the install
+
+```bash
+malac --version
+malac-control --help
+```
+
+## Platform setup
+
+**macOS**
+
+    Desktop control needs two privacy permissions. macOS grants them to the app that started `malac-control`, usually your terminal. In **System Settings → Privacy & Security**, grant your terminal app:
+
+    - **Screen & System Audio Recording** (called **Screen Recording** before macOS 15)
+    - **Accessibility**
+
+    Then restart the terminal. Alternatively, run `malac-control serve` in a terminal that already has both; malac connects to it automatically. Browser control needs neither permission.
+**Linux**
+
+    Release builds target x86-64 glibc. A source build of `malac-control` needs the X11 and D-Bus development headers, for example on Debian or Ubuntu:
+
+    ```bash
+    sudo apt-get install -y libxcb1-dev libxrandr-dev libdbus-1-dev pkg-config
+    ```
+
+## Next
+
+[Quick start](Quick-start) adds a provider and runs your first prompt.

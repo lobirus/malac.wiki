@@ -1,157 +1,209 @@
 # Configuration
 
-Ask malac: "switch to lora/smart", "add OpenRouter as a provider with my key", "allow cargo commands without asking". It changes its own configuration with the `malac_configure` tool, asking for approval first.
+*Every malac configuration key, with its type, default and meaning.*
 
-`~/.malac/config.toml` for you, `.malac/config.toml` for a project, `AGENTS.md` (or `MALAC.md`, `CLAUDE.md`) for instructions. See [examples/config.toml](https://github.com/lobirus/malac/blob/main/examples/config.toml).
+malac is configured with TOML. Files are merged in this order; later sources win, and tables merge key by key:
 
-Configuration is TOML, merged in this order (later wins, tables merge key by key):
+1. Built-in defaults: the `anthropic` and `openai` providers, reading `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`.
+2. `~/.malac/config.toml`, your user config.
+3. `<project>/.malac/config.toml`, where the project root is the nearest directory with `.git`.
+4. `[profiles.<name>]`, when started with `--profile <name>`.
+5. Command-line flags.
 
-1. built-in defaults (`anthropic` and `openai` providers reading `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`)
-2. `~/.malac/config.toml`
-3. `<project root>/.malac/config.toml`, where the project root is the nearest directory with `.git`
-4. `[profiles.<name>]` when started with `--profile <name>`
-5. command-line flags
+`MALAC_HOME` moves `~/.malac` elsewhere. `malac config path` prints the file locations; `malac config show` prints the merged result.
 
-`MALAC_HOME` moves `~/.malac` elsewhere. `malac config show` prints the merged result; `malac config path` prints the file locations.
+> [!WARNING]
+> **Project files are restricted**
+> A project file cannot set `mode`, `providers`, `mcp`, `control` or `permissions`: cloning a repository should never be enough to run commands or widen permissions. malac ignores those keys with a warning. Set `trust_project_config = true` in your user config to lift this.
 
-A project file cannot set `mode`, `providers`, `mcp`, `control` or `permissions`, because cloning a repository should never be enough to run commands or widen permissions. Set `trust_project_config = true` in your user config to lift this.
-
-See [`examples/config.toml`](https://github.com/lobirus/malac/blob/main/examples/config.toml) for a complete example.
+A complete example lives in the repository at [`examples/config.toml`](https://github.com/lobirus/malac/blob/main/examples/config.toml). You can also change any key by [asking malac](Configure-malac-by-asking) or in the [web UI](Web-UI).
 
 ## Top level
 
-| Key | Default | Meaning |
-|---|---|---|
-| `model` | first provider with a key | Main model, `provider/model` |
-| `small_model` | `model` | Used for compaction summaries |
-| `vision_model` | none | Describes images for models with `vision = false` |
-| `mode` | `"ask"` | `ask`, `edits` or `autopilot` |
-| `max_steps` | `200` | Tool-call rounds per prompt before the agent is stopped |
-| `trust_project_config` | `false` | Let project config set every key |
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `model` | string | see below | Main model, as `provider/model` |
+| `small_model` | string | the session's model | Model for compaction summaries |
+| `vision_model` | string | none | Describes images for models with `vision = false` |
+| `mode` | string | `"ask"` | `ask`, `edits` or `autopilot`. Not allowed in project files. |
+| `max_steps` | integer | `200` | Tool-call rounds per prompt before the agent is stopped |
+| `trust_project_config` | bool | `false` | Let project config set every key. Only read from the user config. |
+
+Without `model`, malac uses `anthropic/claude-sonnet-5-5` when `ANTHROPIC_API_KEY` is set, otherwise `openai/gpt-5` when `OPENAI_API_KEY` is set. With neither, it asks you to run `malac provider add`.
 
 ## `[providers.<name>]`
 
-| Key | Meaning |
-|---|---|
-| `kind` | `"openai"` (chat completions) or `"anthropic"` (messages API) |
-| `base_url` | e.g. `https://api.openai.com/v1`, `http://localhost:11434/v1`, `https://api.anthropic.com` |
-| `api_key_env` | Environment variable holding the key |
-| `headers` | Extra HTTP headers |
-| `models` | Model ids offered by `/model` and the web UI |
+Not allowed in project files.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `kind` | string | `"openai"` | `"openai"` (chat completions) or `"anthropic"` (Messages API) |
+| `base_url` | string | | For example `https://api.openai.com/v1`, `http://localhost:11434/v1`, `https://api.anthropic.com` |
+| `api_key_env` | string | none | Environment variable holding the key |
+| `headers` | table | `{}` | Extra HTTP headers |
+| `models` | array of strings | `[]` | Model ids offered by `/model`, the model picker and the web UI |
 
 Keys are looked up in `api_key_env` first, then in `~/.malac/credentials.toml` (written by `malac provider add --api-key-stdin`, mode 0600).
 
+```toml
+[providers.lora]
+kind = "openai"
+base_url = "https://lora.example.com/v1"
+api_key_env = "LORA_API_KEY"
+models = ["default", "smart", "fast", "vision"]
+```
+
 ## `[models."provider/model"]`
 
-| Key | Default | Meaning |
-|---|---|---|
-| `context_window` | `200000` | Compaction starts at 80% of this |
-| `max_output_tokens` | `16384` | `max_tokens` sent with each request |
-| `vision` | assumed `true` | Set `false` to route images through `vision_model` |
-| `thinking_budget` | none | Anthropic extended thinking budget |
-| `temperature` | provider default | |
+Per-model settings. Quote the table name, since it contains a `/`.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `context_window` | integer | `200000` | Context size in tokens. Compaction starts at 80% of this. |
+| `max_output_tokens` | integer | `16384` | `max_tokens` sent with each request |
+| `vision` | bool | assumed `true` | Set `false` to route images through `vision_model` |
+| `thinking_budget` | integer | none | Anthropic extended thinking budget, in tokens |
+| `temperature` | float | provider default | Sampling temperature |
+
+```toml
+[models."lora/default"]
+context_window = 200000
+vision = false
+```
+
+## `[profiles.<name>]`
+
+A profile is any set of keys, applied on top of the merged configuration with `--profile <name>`.
+
+```toml
+[profiles.fast]
+model = "lora/fast"
+
+[profiles.yolo]
+mode = "autopilot"
+```
 
 ## `[permissions]`
 
+Not allowed in project files.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `allow` | array of strings | `[]` | Rules that allow calls without asking |
+| `deny` | array of strings | `[]` | Rules that block calls. Checked first, enforced in every mode. |
+
+A rule is a tool-name glob, optionally followed by a glob in parentheses matched against the tool's key: each command segment for `bash`, the path for `write` and `edit`, the host for `web_fetch`, `action:key` for `malac_configure`. See [Permissions and autopilot](Permissions-and-autopilot).
+
 ```toml
+[permissions]
 allow = ["bash(cargo *)", "bash(git status*)", "browser_*", "web_fetch(*.rust-lang.org)"]
 deny = ["bash(rm -rf /*)", "bash(git push --force*)"]
 ```
 
-A rule is a tool-name glob, optionally followed by a glob in parentheses matched against the tool's key: the command for `bash` (each segment separately), the path for `write`/`edit`, the host for `web_fetch`. Deny rules always win and apply in autopilot too.
-
 ## `[mcp.<name>]`
 
-```toml
-[mcp.github]
-url = "https://api.githubcopilot.com/mcp/"          # http(s) = streamable HTTP, ws(s) = WebSocket
-headers = { Authorization = "Bearer ${GITHUB_TOKEN}" }
+Not allowed in project files.
 
-[mcp.files]
-command = "npx"
-args = ["-y", "@modelcontextprotocol/server-filesystem", "${HOME}/notes"]
-env = { DEBUG = "0" }
-prefix = true   # expose tools as files__<tool> (default)
-enabled = true
-```
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `command` | string | none | Program to start for a stdio server |
+| `args` | array of strings | `[]` | Its arguments |
+| `env` | table | `{}` | Extra environment variables |
+| `url` | string | none | `http(s)://` for streamable HTTP, `ws(s)://` for WebSocket |
+| `headers` | table | `{}` | Extra HTTP headers |
+| `token_env` | string | none | Variable whose value is sent as a bearer token |
+| `enabled` | bool | `true` | Connect to this server |
+| `prefix` | bool | `true` | Expose tools as `<name>__<tool>` |
 
-`${VAR}` is expanded in `command`, `args`, `env` and `headers`. `token_env` names a variable sent as a bearer token.
+`${VAR}` is expanded in `command`, `args`, `env` and `headers`. See [MCP servers](MCP-servers).
 
 ## `[control]`
 
-| Key | Default | Meaning |
-|---|---|---|
-| `enabled` | `true` | Connect the computer and browser control service |
-| `command` | `malac-control` next to `malac`, else on `PATH` | Binary to spawn |
-| `url` | none | Connect to a running service, e.g. `ws://127.0.0.1:7878` |
-| `token_env` | none | Variable holding that service's token |
+The [computer and browser control service](Computer-and-browser-control). Not allowed in project files.
 
-The service itself reads `~/.malac/control.toml` (browser profiles, screenshot size); see `malac-control --help`.
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `enabled` | bool | `true` | Connect the control service |
+| `command` | string | `malac-control` next to `malac`, else on `PATH` | Binary to spawn |
+| `url` | string | none | Connect to a running service instead, for example `ws://127.0.0.1:7878` |
+| `token_env` | string | none | Variable holding that service's token |
+
+The service itself reads `~/.malac/control.toml`; its keys are listed in [Computer and browser control](Computer-and-browser-control#controltoml).
 
 ## `[memory]`
 
-| Key | Default | Meaning |
-|---|---|---|
-| `enabled` | `true` | Memory tools and the index in the system prompt |
-| `auto_recall` | `true` | Attach vector matches to each prompt |
-| `recall_limit` | `5` | Matches considered per prompt |
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `enabled` | bool | `true` | Memory tools and the memory index in the system prompt |
+| `auto_recall` | bool | `true` | Attach vector matches to each prompt |
+| `recall_limit` | integer | `5` | Matches considered per prompt |
 
-```toml
-[memory.vector]
-url = "http://localhost:19530"   # or a Zilliz Cloud endpoint
-token_env = "MILVUS_TOKEN"       # "user:password" or an API key
-database = "default"
-collection = "malac_memory"
+### `[memory.vector]`
 
-[memory.embeddings]
-provider = "lora"                # an OpenAI-compatible provider with /embeddings
-model = "embed"
-```
+A Milvus or Zilliz Cloud collection. Vector search is on when both `[memory.vector]` and `[memory.embeddings]` are set.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `url` | string | `"http://localhost:19530"` | Milvus endpoint, or a Zilliz Cloud endpoint |
+| `token_env` | string | none | Variable with `user:password` or an API key |
+| `database` | string | Milvus default | Database name |
+| `collection` | string | `"malac_memory"` | Collection name; created on first use |
+
+### `[memory.embeddings]`
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `provider` | string | | Name of an OpenAI-compatible provider that serves `/embeddings` |
+| `model` | string | | Embedding model id |
+
+See [Memory](Memory) and [Vector memory with Milvus](Vector-memory-with-Milvus).
 
 ## `[agents]`
 
-| Key | Default | Meaning |
-|---|---|---|
-| `max_depth` | `2` | How deep subagents may nest |
-| `max_concurrent` | `4` | Subagents running at the same time |
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `max_depth` | integer | `2` | How deep subagents may nest |
+| `max_concurrent` | integer | `4` | Subagents running at the same time |
 
-Agent types live in `~/.malac/agents/*.md` and `<project>/.malac/agents/*.md`:
+See [Subagents](Subagents).
 
-```markdown
----
-name: reviewer
-description: Reviews a diff for bugs and missing tests
-model: lora/smart
-tools: read, grep, glob, bash
----
-You review code changes. Report concrete problems with file:line references...
-```
+## `[ui]`
 
-## Instructions and skills
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `show_thinking` | bool | `false` | Stream model reasoning in the terminal (same as `-v`) |
+| `tui` | bool | `true` | Use the full-screen interface in a terminal; `false` keeps the line mode |
 
-`AGENTS.md`, `MALAC.md` or `CLAUDE.md` (first found per directory) are read from `~/.malac/` and from every directory between the project root and the working directory.
+## `[web]`
 
-Skills are `SKILL.md` files in `~/.malac/skills/<name>/`, `~/.claude/skills/<name>/`, `<project>/.malac/skills/<name>/` or `<project>/.claude/skills/<name>/`, with `name` and `description` frontmatter. Their descriptions are listed in the system prompt and the agent reads the file when a skill applies.
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `enabled` | bool | `false` | Serve the web UI with every interactive terminal session |
+| `remote` | bool | `false` | Listen on all interfaces instead of `web.host` |
+| `host` | string | `"127.0.0.1"` | Bind address when not remote |
+| `port` | integer | `7700` | Web UI port |
 
 ## `[update]`
 
-| Key | Default | Meaning |
-|---|---|---|
-| `check` | `true` | Look for a newer release in the background, at most once a day |
-| `auto` | `false` | Install it automatically |
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `check` | bool | `true` | Look for a newer release in the background, at most once a day |
+| `auto` | bool | `false` | Install it automatically |
 
-Updates replace the binaries with an atomic rename, so running sessions and their subagents keep working on the version they started with; new sessions use the new one. `malac update` updates now, `malac update --check` only checks. Homebrew installs are updated with `brew upgrade lobirus/malac/malac`, and installs in a read-only directory (the `.pkg`) need the new installer or `sudo malac update`.
+See [Updating](Updating).
 
-## Configuring malac by asking it
+## Other files
 
-The agent has two tools for its own configuration. `malac_settings` shows the config files, this reference, the available models and the update status, and switches the current session's model. `malac_configure` sets or removes keys (comments in the file are kept and every change is validated), stores API keys and installs updates. `malac_configure` asks for approval unless you are in autopilot. Rules such as `malac_configure(set:ui.*)` pre-approve specific edits.
-
-## `[ui]` and `[web]`
-
-| Key | Default | Meaning |
-|---|---|---|
-| `ui.show_thinking` | `false` | Stream model reasoning in the terminal (`-v`) |
-| `web.enabled` | `false` | Serve the web UI with every interactive terminal session |
-| `web.remote` | `false` | Listen on all interfaces instead of `web.host` |
-| `web.host` | `127.0.0.1` | Bind address when not remote |
-| `web.port` | `7700` | Web UI port |
+| Path | What it is |
+|---|---|
+| `~/.malac/credentials.toml` | Stored API keys, mode 0600 |
+| `~/.malac/control.toml` | Control service settings and browser profiles |
+| `~/.malac/sessions/*.jsonl` | Session transcripts |
+| `~/.malac/memory/*.md`, `<project>/.malac/memory/*.md` | Memories |
+| `~/.malac/agents/*.md`, `<project>/.malac/agents/*.md` | [Agent types](Writing-agent-types-and-skills) |
+| `~/.malac/skills/<name>/SKILL.md`, `~/.claude/skills/<name>/SKILL.md`, and the same under `<project>/.malac/` and `<project>/.claude/` | [Skills](Writing-agent-types-and-skills#skills) |
+| `AGENTS.md`, `MALAC.md` or `CLAUDE.md` | Instructions, read from `~/.malac/` and every directory from the project root down to the working directory (the first of the three found in each) |
+| `~/.malac/history.txt` | Line-mode prompt history |
+| `~/.malac/update.json` | Cached update check |
+| `~/.malac/browser/<profile>/` | Browser profile data |
+| `~/.malac/logs/` | Output of background shell commands |

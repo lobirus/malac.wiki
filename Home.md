@@ -2,52 +2,61 @@
 
 **Multi-Agent Loop for Autonomous Coding.** An autonomous coding agent for the terminal, with a web UI, a VS Code extension, and a control service for the desktop and browser. Written in Rust. (*Malac* is also Hungarian for pig.)
 
-```
-$ malac -y calc.py has a bug in add, fix it and verify with a python one-liner
-● read calc.py
-  ⎿ 1	def add(a, b): (+1 lines)
-● edit calc.py
-  ⎿ Edited calc.py: (+2 lines)
-● bash python3 -c "import calc; assert calc.add(2,3)==5; assert calc.add(-1,1)==0; print('ok')"
-  ⎿ ok
-Fixed `calc.py:2`: `add` returned `a - b`, now returns `a + b`. Verified with
-`python3 -c "..."` → `ok`.
-─ lora/default · 3.3k context · 366 out · $0.0024 · 2.2s
-```
-
-- **CLI first.** `malac <prompt>` starts working immediately. `malac` alone opens an interactive session.
-- **Any provider.** OpenAI-compatible and Anthropic-compatible APIs, several providers at once, per-model settings, profiles. Works with gateways such as LiteLLM, OpenRouter or Together, and with local models through Ollama or vLLM.
-- **Autopilot.** `-y` runs without asking for permission. Deny rules still apply.
-- **Subagents.** The agent delegates self-contained work to subagents that run in parallel, and you can watch each one live in the terminal, the web UI or the session log.
-- **Memory.** Markdown memory files, optionally indexed in Milvus (self-hosted or remote) for semantic recall.
-- **Computer and browser control.** `malac-control` is a separate MCP service for screenshots, mouse and keyboard, and Chrome automation with isolated profiles. malac starts it automatically.
-- **MCP.** Connect any MCP server over stdio, streamable HTTP or WebSocket.
+Source code and releases: https://github.com/lobirus/malac
 
 ## Getting started
 
-- [Installation](Installation): release downloads, the install script, Homebrew, building from source
-- [Quick start](Quick-start): add a provider and run your first task
-- [Command line](Command-line): flags, subcommands and slash commands
+- [Introduction](Introduction): What malac is, what it can do, and where to start.
+- [Installation](Installation): Install malac with the install script, Homebrew, a release archive or the macOS installer, or build it from source.
+- [Quick start](Quick-start): Add a provider, run a prompt, and start an interactive session.
+- [Configure a provider](Configure-a-provider): Connect malac to OpenAI, Anthropic, an LLM gateway or a local model, and pick the default model.
+
+## Tutorials
+
+- [Tutorials](Tutorials): Hands-on, step-by-step walkthroughs of malac, from a first bug fix to unattended runs.
+- [Tutorial 1: Your first task](Tutorial-1-Your-first-task): Install malac, add a provider, have it fix a bug, and review what it did.
+- [Tutorial 2: Delegating to subagents](Tutorial-2-Delegating-to-subagents): Run a read-only research task and a refactor in parallel, and watch the agent tree in the terminal and the web UI.
+- [Tutorial 3: Automating a browser](Tutorial-3-Automating-a-browser): Set up the control service and a browser profile, log in once, and let malac scrape a site that needs the login.
+- [Tutorial 4: Long-term memory with Milvus](Tutorial-4-Long-term-memory-with-Milvus): Run Milvus in Docker, configure embeddings, and watch malac save and recall memories across sessions.
+- [Tutorial 5: Running malac unattended](Tutorial-5-Running-malac-unattended): Use autopilot with deny rules, run malac in CI with JSON output, and review the session afterwards.
+- [Tutorial 6: Customizing malac](Tutorial-6-Customizing-malac): Write an agent type and a skill, connect MCP servers, and change settings by asking malac.
 
 ## Using malac
 
-- [Permissions](Permissions): ask, edits and autopilot modes, allow and deny rules
-- [Subagents](Subagents): delegation, parallel agents and how to watch them
-- [Memory](Memory): Markdown memories and the optional Milvus index
-- [Computer and browser control](Computer-and-browser-control): `malac-control`, browser profiles, macOS permissions
-- [Web UI and VS Code](Web-UI-and-VS-Code)
-- [Updating](Updating)
-- [Using an LLM gateway](Using-an-LLM-gateway)
+- [The terminal UI](The-terminal-UI): malac's full-screen terminal interface, with a menu bar, session tabs, a status footer and a function-key bar.
+- [Plain mode and scripting](Plain-mode-and-scripting): The line-based interface, one-shot prompts with -p, piping stdin, and JSON output for scripts and CI.
+- [Sessions](Sessions): Where malac keeps transcripts, how to continue and resume sessions, and how compaction works.
+- [Permissions and autopilot](Permissions-and-autopilot): Permission modes, allow and deny rules, and what autopilot does and does not protect you from.
+- [Subagents](Subagents): How malac delegates work to subagents that run in parallel, and how to watch and steer them.
+- [Memory](Memory): Long-term memory as Markdown files, with optional semantic search and automatic recall through Milvus.
+- [Computer and browser control](Computer-and-browser-control): malac-control exposes the desktop and Chrome as MCP tools, with isolated browser profiles.
+- [Web UI](Web-UI): Watch and steer agents in the browser, answer approvals and change every setting.
+- [VS Code](VS-Code): The malac extension for VS Code embeds the web UI in an editor panel and adds two commands.
+- [MCP servers](MCP-servers): Connect Model Context Protocol servers over stdio, streamable HTTP or WebSocket.
+- [Configure malac by asking](Configure-malac-by-asking): malac can inspect and change its own configuration, store API keys and install updates when you ask.
+- [Updating](Updating): How malac checks for and installs new releases without interrupting running agents.
 
 ## Reference
 
-- [Configuration](Configuration): every setting, plus configuring malac by asking it
-- [Things to know](Things-to-know)
+- [CLI](CLI): Every malac and malac-control command, flag and subcommand.
+- [Slash commands](Slash-commands): Commands you can type in an interactive malac session.
+- [Configuration](Configuration): Every malac configuration key, with its type, default and meaning.
+- [Tools](Tools): The built-in tools malac's agents use, their arguments and their permission kinds.
+- [Control service tools](Control-service-tools): The computer_* and browser_* tools served by malac-control.
+- [JSON events](JSON-events): The event stream printed by malac --json, one JSON object per line.
+- [Environment variables](Environment-variables): Environment variables read by malac, malac-control and the install script.
+
+## Guides
+
+- [Using an LLM gateway](Using-an-LLM-gateway): Use a LiteLLM-style gateway with malac, through the OpenAI or the Anthropic wire format.
+- [Running models locally](Running-models-locally): Use malac with local models through Ollama or vLLM, including local embeddings for memory.
+- [Vector memory with Milvus](Vector-memory-with-Milvus): Set up semantic memory search and automatic recall with a local Milvus in Docker or with Zilliz Cloud.
+- [Writing agent types and skills](Writing-agent-types-and-skills): Reusable subagent roles, instruction packs for specific tasks, and standing instructions in AGENTS.md.
+- [Security model](Security-model): What protects you when malac runs commands, opens a web UI, or works in a repository you just cloned, and what does not.
+- [Things to know](Things-to-know): Practical notes and frequently asked questions about malac.
 
 ## Project
 
-- [Architecture](Architecture)
-- [Development](Development)
-- [Releasing](Releasing)
-
-Source code: https://github.com/lobirus/malac
+- [Architecture](Architecture): How malac's crates, runtime, agents, events, providers and services fit together.
+- [Contributing](Contributing): Build malac from source, run the tests, and work on the web UI, the VS Code extension and these docs.
+- [Releasing](Releasing): How malac releases are tagged, built, signed and published.
