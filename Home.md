@@ -6,6 +6,10 @@ Source code and releases: https://github.com/lobirus/malac
 
 Created by [lobirus](https://github.com/lobirus) and released under the MIT license.
 
+## Why malac
+
+malac is opinionated: it is built around its author's workflow and changes whenever that workflow does, to make everyday work faster and more comfortable. It is open source so anyone can use it without wondering what runs under the hood, and it is shared as is rather than run as a community project. The name is Hungarian for pig, and it is quick to type: five letters, three of them on the home row.
+
 ## Getting started
 
 - [Introduction](Introduction): What malac is, what it can do, and where to start.

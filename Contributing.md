@@ -2,7 +2,7 @@
 
 *Build malac from source, run the tests, and work on the web UI, the VS Code extension and these docs.*
 
-malac is MIT licensed and developed on [GitHub](https://github.com/lobirus/malac). Issues and pull requests are welcome.
+malac is MIT licensed and developed on [GitHub](https://github.com/lobirus/malac). It is opinionated and follows its author's workflow, so it is shared as is rather than run as a community project: issues and ideas are welcome, but changes that pull it in a different direction may not be merged. Forking is encouraged. This page is for anyone who wants to build it, change it for themselves or see how it works.
 
 ## Build and test
 
