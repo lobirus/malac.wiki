@@ -15,11 +15,11 @@ What rules do **not** do: they match the text of a call, not its effect. An agen
 
 ## Cloned repositories
 
-A repository can contain a `.malac/config.toml`. To keep "clone and run malac" safe, a project file **cannot set** `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web` or `update`. malac ignores those keys and prints a warning. The first five could run programs or widen permissions; the last three could, for example, point memory recall at another host with a key from your environment as its token, or expose the web UI on your network. Only `trust_project_config = true` in your user config lifts this, for every project, so leave it off unless you trust every repository you work in.
+A repository can contain a `.malac/config.toml`. To keep "clone and run malac" safe, a project file **cannot set** `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web`, `update` or `profiles`. malac ignores those keys and prints a warning. The first five could run programs or widen permissions; `memory`, `web` and `update` could, for example, point memory recall at another host with a key from your environment as its token, or expose the web UI on your network; and a project profile could carry any of these into `--profile`. Only `trust_project_config = true` in your user config lifts this, for every project, so leave it off unless you trust every repository you work in.
 
 A project can still contribute:
 
-- other configuration keys, such as `model`, `small_model`, `[models.…]`, `[agents]`, `[ui]` and `[profiles.…]`,
+- other configuration keys, such as `model`, `small_model`, `[models.…]`, `[agents]` and `[ui]`,
 - instruction files (`AGENTS.md`, `MALAC.md`, `CLAUDE.md`), agent types, skills and project memories, which become part of the prompt.
 
 Instructions in a repository can steer the model like any text it reads, and the permission checks are what stand between them and your machine. In a repository you don't trust, read its `.malac/` directory and instruction files first, and stay in `ask` mode.

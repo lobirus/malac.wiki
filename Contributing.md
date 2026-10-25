@@ -87,4 +87,4 @@ Session transcripts in `~/.malac/sessions` record exactly what was sent and rece
 
 ## These docs
 
-This site lives in its own repository and is built with Astro and Starlight. Every page is Markdown under `src/content/docs/docs/`. Corrections are welcome there too.
+This site is built with Astro and Starlight from a separate repository. Report mistakes in the docs as [issues on the malac repository](https://github.com/lobirus/malac/issues).

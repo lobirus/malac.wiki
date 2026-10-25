@@ -132,4 +132,4 @@ If nobody can answer (stdin is not a terminal and no web UI is attached), calls 
 
 ## Project configuration cannot widen permissions
 
-A repository's `.malac/config.toml` cannot set `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web` or `update`. malac ignores those keys and prints a warning, so cloning a repository is never enough to make it run commands, widen permissions or send your credentials elsewhere. Set `trust_project_config = true` in your user config to lift this for every project. See [Security model](Security-model).
+A repository's `.malac/config.toml` cannot set `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web`, `update` or `profiles`. malac ignores those keys and prints a warning, so cloning a repository is never enough to make it run commands, widen permissions or send your credentials elsewhere. Set `trust_project_config = true` in your user config to lift this for every project. See [Security model](Security-model).

@@ -42,6 +42,7 @@
 - [Using an LLM gateway](Using-an-LLM-gateway)
 - [Running models locally](Running-models-locally)
 - [Vector memory with Milvus](Vector-memory-with-Milvus)
+- [Controlling a remote machine](Controlling-a-remote-machine)
 - [Writing agent types and skills](Writing-agent-types-and-skills)
 - [Security model](Security-model)
 - [Things to know](Things-to-know)

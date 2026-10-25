@@ -31,7 +31,7 @@ Source code and releases: https://github.com/lobirus/malac
 - [Memory](Memory): Long-term memory as Markdown files, with optional semantic search and automatic recall through Milvus.
 - [Computer and browser control](Computer-and-browser-control): malac-control exposes the desktop and Chrome as MCP tools, with isolated browser profiles.
 - [Web UI](Web-UI): Watch and steer agents in the browser, answer approvals and change every setting.
-- [VS Code](VS-Code): The malac extension for VS Code embeds the web UI in an editor panel and adds two commands.
+- [VS Code](VS-Code): The malac extension for VS Code and compatible editors embeds the web UI in an editor panel and adds two commands.
 - [MCP servers](MCP-servers): Connect Model Context Protocol servers over stdio, streamable HTTP or WebSocket.
 - [Configure malac by asking](Configure-malac-by-asking): malac can inspect and change its own configuration, store API keys and install updates when you ask.
 - [Updating](Updating): How malac checks for and installs new releases without interrupting running agents.
@@ -51,6 +51,7 @@ Source code and releases: https://github.com/lobirus/malac
 - [Using an LLM gateway](Using-an-LLM-gateway): Use a LiteLLM-style gateway with malac, through the OpenAI or the Anthropic wire format.
 - [Running models locally](Running-models-locally): Use malac with local models through Ollama or vLLM, including local embeddings for memory.
 - [Vector memory with Milvus](Vector-memory-with-Milvus): Set up semantic memory search and automatic recall with a local Milvus in Docker or with Zilliz Cloud.
+- [Controlling a remote machine](Controlling-a-remote-machine): Run malac-control on a remote machine with a desktop and connect malac to it, to test GUIs and websites there.
 - [Writing agent types and skills](Writing-agent-types-and-skills): Reusable subagent roles, instruction packs for specific tasks, and standing instructions in AGENTS.md.
 - [Security model](Security-model): What protects you when malac runs commands, opens a web UI, or works in a repository you just cloned, and what does not.
 - [Things to know](Things-to-know): Practical notes and frequently asked questions about malac.

@@ -30,7 +30,7 @@ While the full-screen UI owns the terminal, log output goes to `~/.malac/malac.l
 ## Layout
 
 ```text wrap=false
- Session  Model  Mode  Agents  View  Web  Help │ 1 fix-tests *  2 docs ✓ ×   malac 0.1.0
+ Session  Model  Mode  Agents  View  Web  Help │ 1 fix-tests *  2 docs ✓ ×   malac 0.1.2
 
  › fix the failing parser tests                    │ Agents
  ● read src/parser.rs                              │ * main

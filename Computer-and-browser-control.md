@@ -4,7 +4,7 @@
 
 `malac-control` is a separate binary that exposes the desktop (screenshots, mouse, keyboard) and Chromium-based browsers as [MCP](MCP-servers) tools. malac starts it automatically when it is installed, so the agent can click through a web app, read a page that needs JavaScript or a login, or operate a desktop application.
 
-Because it is a plain MCP server, other agents can use it too.
+Because it is a plain MCP server, other agents can use it too, and it can run on another machine: see [Controlling a remote machine](Controlling-a-remote-machine) to test GUIs and websites on a remote desktop.
 
 ## How malac connects
 
@@ -35,6 +35,8 @@ malac-control profiles            # list browser profiles
 A long-lived service is useful on macOS: start it once from a terminal that has the privacy permissions, and every malac session uses it.
 
 `malac control <args>` runs `malac-control` with the same arguments.
+
+To use a service on another machine, set `[control] url` and `token_env`; [Controlling a remote machine](Controlling-a-remote-machine) walks through it, including an SSH tunnel for the unencrypted WebSocket.
 
 ## Browser profiles
 

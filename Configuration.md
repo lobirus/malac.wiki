@@ -14,7 +14,7 @@ malac is configured with TOML. Files are merged in this order; later sources win
 
 > [!WARNING]
 > **Project files are restricted**
-> A project file cannot set `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web` or `update`: cloning a repository should never be enough to run commands, widen permissions or send your credentials elsewhere. malac ignores those keys with a warning. Set `trust_project_config = true` in your user config to lift this.
+> A project file cannot set `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web`, `update` or `profiles`: cloning a repository should never be enough to run commands, widen permissions or send your credentials elsewhere. malac ignores those keys with a warning. Set `trust_project_config = true` in your user config to lift this.
 
 A complete example lives in the repository at [`examples/config.toml`](https://github.com/lobirus/malac/blob/main/examples/config.toml). You can also change any key by [asking malac](Configure-malac-by-asking) or in the [web UI](Web-UI).
 
@@ -73,7 +73,7 @@ vision = false
 
 ## `[profiles.<name>]`
 
-A profile is any set of keys, applied on top of the merged configuration with `--profile <name>`.
+A profile is any set of keys, applied on top of the merged configuration with `--profile <name>`. Not allowed in project files, since a profile could carry restricted keys.
 
 ```toml
 [profiles.fast]
