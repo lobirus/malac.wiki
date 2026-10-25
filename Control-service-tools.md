@@ -23,6 +23,7 @@ Desktop control: screenshots, mouse and keyboard. Take a `computer_screenshot` f
 | `computer_displays` | yes | List displays with index, logical bounds and scale factor |
 | `computer_open_app` | | Open an application by name or path |
 | `computer_wait` | yes | Wait before the next action |
+| `computer_permissions` | yes | Report the macOS Screen Recording and Accessibility state and the app holding them; with `request`, show the system prompts |
 
 ### Arguments
 
@@ -37,10 +38,11 @@ Desktop control: screenshots, mouse and keyboard. Take a `computer_screenshot` f
 | `computer_key` | `key` (required), such as `enter`, `escape`, `f5`, `ctrl+c` or `cmd+shift+t`. `cmd`, `super`, `meta` and `win` are the same modifier. |
 | `computer_open_app` | `name` (required), such as `Safari` on macOS or `firefox` on Linux |
 | `computer_wait` | `seconds` (required, 0 to 30) |
+| `computer_permissions` | `request` (ask macOS for missing permissions and open System Settings) |
 
 `display` is an index from `computer_displays`. It defaults to the display of the latest screenshot, else the primary display. Screenshots wider than `computer.max_screenshot_width` (default 1366) are scaled down.
 
-On macOS these tools need the Screen Recording and Accessibility permissions; see [Desktop control](Computer-and-browser-control#desktop-control).
+On macOS these tools need the Screen Recording and Accessibility permissions; `computer_permissions` checks them. See [macOS permissions](Computer-and-browser-control#macos-permissions).
 
 ## Browser
 

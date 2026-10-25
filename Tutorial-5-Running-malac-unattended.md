@@ -164,7 +164,7 @@ When nobody is at the keyboard, malac cannot ask for permission. In this tutoria
    - `--json` writes one event per line to `events.jsonl` and exits after the turn.
    - stdin is not a terminal in CI, so without `-y` every call that needs approval would be denied.
    - `MALAC_HOME` points outside the checkout, so the job's configuration and sessions never mix with a repository's `.malac/` directory.
-   - If no release exists for the runner yet, the install script builds from source; install `libxcb1-dev libxrandr-dev libdbus-1-dev pkg-config` first in that case.
+   - `ubuntu-latest` gets the x86-64 Linux archive. On a runner with no matching archive, the install script builds from source; install `libxcb1-dev libxrandr-dev libdbus-1-dev pkg-config` first in that case.
 
 3. **Run the workflow** from the **Actions** tab. The job summary shows malac's final answer, and the artifact holds the event stream and the session transcripts.
 

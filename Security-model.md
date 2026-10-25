@@ -15,7 +15,7 @@ What rules do **not** do: they match the text of a call, not its effect. An agen
 
 ## Cloned repositories
 
-A repository can contain a `.malac/config.toml`. To keep "clone and run malac" safe, a project file **cannot set** `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web`, `update` or `profiles`. malac ignores those keys and prints a warning. The first five could run programs or widen permissions; `memory`, `web` and `update` could, for example, point memory recall at another host with a key from your environment as its token, or expose the web UI on your network; and a project profile could carry any of these into `--profile`. Only `trust_project_config = true` in your user config lifts this, for every project, so leave it off unless you trust every repository you work in.
+A repository can contain a `.malac/config.toml`. To keep "clone and run malac" safe, a project file **cannot set** `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web`, `update`, `daemon` or `profiles`. malac ignores those keys and prints a warning. The first five could run programs or widen permissions; `memory`, `web`, `update` and `daemon` could, for example, point memory recall at another host with a key from your environment as its token, or expose the web UI on your network; and a project profile could carry any of these into `--profile`. Only `trust_project_config = true` in your user config lifts this, for every project, so leave it off unless you trust every repository you work in.
 
 A project can still contribute:
 
@@ -37,16 +37,20 @@ Instructions in a repository can steer the model like any text it reads, and the
 - Prompts, file contents the agent reads and tool results go to the model provider you configured.
 - With vector memory, Milvus stores embeddings plus each memory's name, scope and project path; the text stays in the files. The embedding provider receives the memory text.
 
-## Web UI
+## The daemon and the web UI
 
-- Bound to `127.0.0.1` by default, with a random per-run token required for every API call and the event stream.
-- When bound to loopback, requests must name a loopback host, which blocks DNS rebinding.
-- `--remote` listens on all interfaces over **plain HTTP**. The token still protects it, but anyone who sees the URL can control malac, and traffic is not encrypted. Use an SSH tunnel or a TLS reverse proxy instead on networks you don't control.
+The [daemon](Workspaces-tabs-and-the-daemon) runs as your user and holds every interactive session, so it can do whatever those sessions can. It serves the web UI and its API:
+
+- Bound to `127.0.0.1` by default. Every API call and the event stream need a token, which the daemon keeps in `~/.malac/daemon.token` (mode 0600) so open pages survive a restart; delete the file to rotate it. `~/.malac/daemon.json`, which also holds it, is readable only by you.
+- When bound to loopback, requests must name a loopback host, which blocks DNS rebinding. WebSocket connections are accepted from the daemon's own pages and VS Code webviews.
+- Any client with the token can answer a permission request for any agent; the first answer wins.
+- The daemon keeps the environment it was started with, including any API keys in it, until it restarts.
+- `web.remote = true` (or `malac daemon start --remote`) listens on all interfaces over **plain HTTP**. The token still protects it, but anyone who sees the URL can control malac, and traffic is not encrypted. Use an SSH tunnel or a TLS reverse proxy instead on networks you don't control.
 
 ## Control service
 
 - `malac-control serve` binds to `127.0.0.1` and requires a token (random unless you set one). The discovery file `~/.malac/control.json`, which holds the token, is readable only by you and removed when the service stops.
-- Desktop tools act with the macOS permissions you granted to the terminal. Browser tools run in separate Chrome profiles under `~/.malac/browser`, so they never touch your everyday profile, but they do have whatever you logged into inside them.
+- Desktop tools act with the macOS permissions granted to the app that started the control service: the terminal or editor that started the daemon, or the terminal running `malac-control serve`; `malac-control permissions` names it. Browser tools run in separate Chrome profiles under `~/.malac/browser`, so they never touch your everyday profile, but they do have whatever you logged into inside them.
 - Read-only tools (screenshots, snapshots, listings) never ask. Clicking, typing, navigation and `browser_eval` follow the permission mode. Deny `computer_*` or `browser_eval` if you don't want them at all.
 
 ## MCP servers

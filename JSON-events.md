@@ -66,4 +66,4 @@ jq -r 'select(.type == "agent_finished") | "\(.agent): \(.report)"' events.jsonl
 ```
 
 > [!NOTE]
-> The event format is not yet versioned. Fields may be added before 1.0; parse defensively.
+> The event format is not versioned. Fields may be added; parse defensively. Daemon clients get the same events wrapped in `event` messages; see [Protocol](Protocol).

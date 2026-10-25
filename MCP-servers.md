@@ -2,7 +2,7 @@
 
 *Connect Model Context Protocol servers over stdio, streamable HTTP or WebSocket.*
 
-malac can use tools from any [Model Context Protocol](https://modelcontextprotocol.io) server. Each server is a `[mcp.<name>]` table in your configuration. malac connects to all enabled servers when a session starts, and their tools join the built-in ones.
+malac can use tools from any [Model Context Protocol](https://modelcontextprotocol.io) server. Each server is a `[mcp.<name>]` table in your configuration. malac connects to all enabled servers when a tab loads (or when a run in its own process starts), and their tools join the built-in ones. In the daemon, identical servers are started once and shared by the tabs that use them.
 
 ## Configure a server
 

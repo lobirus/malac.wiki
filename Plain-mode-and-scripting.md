@@ -4,6 +4,13 @@
 
 Besides the full-screen [terminal UI](The-terminal-UI), malac has a line-based interface that streams plain text. It is used whenever the full-screen UI cannot or should not run: with `--plain`, with `ui.tui = false`, when stdin or stdout is not a terminal, with `-p` or `--json`, and when `TERM` is `dumb` or unset.
 
+Where it runs depends on how you use it:
+
+| Use | Runs in |
+|---|---|
+| `malac --plain` (interactive) | The [daemon](Workspaces-tabs-and-the-daemon), like the full-screen UI: the session lives in a daemon tab, keeps running when the terminal closes, and other clients see it. If the daemon cannot be reached, it runs in this process instead. |
+| `malac -p`, `malac --json`, piped input, no terminal | This process. It never starts the daemon, and the run ends with the command, which is what scripts and CI want. |
+
 ## Reading the output
 
 ```console
@@ -25,7 +32,9 @@ Fixed `calc.py:2`: `add` returned `a - b`, now returns `a + b`. Verified with `p
 
 ## The line REPL
 
-`malac --plain` opens an interactive session with a `›` prompt. History is kept in `~/.malac/history.txt`, shared with the full-screen UI. [Slash commands](Slash-commands) work as in the full-screen UI. Ctrl+C interrupts the current turn and every subagent it started; Ctrl+D exits.
+`malac --plain` opens an interactive session with a `›` prompt, in your last workspace: the same [workspace options](CLI#workspace-options) apply (`-n`, `-w`, `--name`, `-c`, `-r`). History is kept in `~/.malac/history.txt`, shared with the full-screen UI. [Slash commands](Slash-commands) work as in the full-screen UI. Ctrl+C interrupts the current turn and every subagent it started; Ctrl+D exits, and malac reminds you that the session keeps running in the daemon and that `malac --plain` returns to it.
+
+When it connects, the banner shows the workspace and tab, and a notice when the daemon runs another malac version: `the daemon runs malac 0.1.2; malac daemon restart switches it to 1.0.0`.
 
 When a tool call needs approval, malac asks inline:
 

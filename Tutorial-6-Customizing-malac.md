@@ -84,7 +84,7 @@ You need malac from [tutorial 1](Tutorial-1-Your-first-task) and the shop projec
    EOF
    ```
 
-2. **Use it.** Start a new session (skills are read at start-up) and ask:
+2. **Use it.** Skills are read when a tab loads, so start a fresh one (this command opens a new tab in the daemon) and ask:
 
    ```bash
    malac --plain write release notes for this repo
@@ -139,7 +139,7 @@ malac reads it (or `MALAC.md`, or `CLAUDE.md`) at the start of every session in 
 
    ```text
    ● notes (14 tools)
-   ● control (27 tools)
+   ● control (28 tools)
 
    notes__read_file, notes__list_directory, …, computer_screenshot, …
    ```
@@ -191,12 +191,12 @@ malac reads it (or `MALAC.md`, or `CLAUDE.md`) at the start of every session in 
 3. **Try a few more.**
 
    ```text
-   › turn on the web UI for every session
+   › let me open the web UI from my laptop on the LAN
    › set the context window of lora/smart to 200k
    › is there a newer malac?
    ```
 
-   These map to `web.enabled = true`, `models."lora/smart".context_window = 200000`, and `malac_settings` with `show: "status"`.
+   These map to `web.remote = true` (applied when the daemon restarts), `models."lora/smart".context_window = 200000`, and `malac_settings` with `show: "status"`.
 
 4. **Check the result.**
 

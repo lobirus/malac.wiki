@@ -25,6 +25,8 @@ malac -y fix the lint warnings          # -y is --mode autopilot
 /mode autopilot
 ```
 
+In the interactive interfaces the mode belongs to the tab: <kbd>F5</kbd>, the status line or `/mode` changes it for the current tab and its subagents. A tab opened with `--mode` or `-y` starts in that mode.
+
 ```toml
 # ~/.malac/config.toml
 mode = "edits"
@@ -108,7 +110,7 @@ When a call needs approval you can **allow** it once, **always** allow it, or **
 
 A denied call is reported to the agent, which then tries another approach or asks you.
 
-When the web UI is attached to a terminal session, a prompt appears in both places, and the first answer wins.
+Interactive sessions run in the [daemon](Workspaces-tabs-and-the-daemon), so a prompt appears in every connected client (terminals, browsers, VS Code), and the first answer wins; the others close their dialog. A client that connects later still sees what is waiting.
 
 ## Autopilot
 
@@ -128,7 +130,7 @@ The tutorial [Running malac unattended](Tutorial-5-Running-malac-unattended) wal
 
 ## Without a terminal
 
-If nobody can answer (stdin is not a terminal and no web UI is attached), calls that need approval are denied, and malac warns you to use `-y`.
+A run in its own process (`-p`, `--json`, piped input) asks in its terminal. If nobody can answer there (stdin is not a terminal), calls that need approval are denied, and malac warns you to use `-y`.
 
 ## Project configuration cannot widen permissions
 

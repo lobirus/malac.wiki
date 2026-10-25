@@ -4,7 +4,7 @@
 
 ## Before you rely on it
 
-**malac is early software.** It is at 0.1. macOS is the primary platform, Linux works, and Windows is untested. Expect rough edges and breaking configuration changes before 1.0.
+**malac is young software.** macOS is the primary platform, Linux works, and Windows is not supported yet. It is opinionated and changes with its author's workflow, so expect defaults and keys to move now and then.
 
 **Autopilot means autopilot.** With `-y`, the agent runs commands and edits files without asking. Deny rules still apply, but they are pattern matches, not a sandbox. Use it in repositories you can restore. See [Permissions and autopilot](Permissions-and-autopilot).
 
@@ -16,9 +16,11 @@
 
 **Browsers run in their own profiles.** Each malac browser profile is a separate Chrome data directory under `~/.malac/browser`. Chrome does not allow remote control of your everyday profile, so log in once inside the malac profile, or use `clone_from` to copy an existing profile.
 
-**The web UI is local unless you say otherwise.** It needs the per-run token in the URL. `--web-remote` listens on your network over plain HTTP; use an SSH tunnel or a TLS proxy outside trusted networks.
+**The web UI is local unless you say otherwise.** It needs the per-run token in the URL. `web.remote = true` (or `malac daemon start --remote`) listens on your network over plain HTTP; use an SSH tunnel or a TLS proxy outside trusted networks.
 
-**Updating is safe while agents run.** Binaries are replaced with an atomic rename. Running sessions keep their version until you restart them.
+**Updating is safe while agents run.** Binaries are replaced with an atomic rename. Running sessions and the daemon keep their version until you restart them (`malac daemon restart`).
+
+**The daemon keeps running.** Agents started from the terminal UI, the line mode, the web UI or VS Code continue after you close them, until they finish; the daemon itself exits after two idle hours (`daemon.idle_minutes`). It keeps the environment it was started with, so restart it after changing API key variables.
 
 **Models without vision** get screenshots described by `vision_model` when you mark them `vision = false`.
 
@@ -27,6 +29,14 @@
 **Alt shortcuts on macOS** need the Option key to send Meta (a setting in Terminal.app and iTerm2), and the function keys may need <kbd>Fn</kbd>. See [Terminal notes](The-terminal-UI#terminal-notes).
 
 ## Questions
+
+### How do I stop everything?
+
+`malac daemon stop` stops the daemon, unless agents or jobs are running; `malac daemon stop --force` stops them too. Workspaces and transcripts stay saved, and `malac` starts the daemon again next time.
+
+### The terminal says the daemon runs an older version.
+
+You updated malac while the daemon was running. It keeps its version until it restarts: run `malac daemon restart` when nothing is running, or click the status line note in the terminal UI.
 
 ### Which models work best?
 

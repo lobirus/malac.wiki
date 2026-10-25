@@ -22,13 +22,13 @@ malac itself must be [installed](Installation) and configured with a [provider](
 
 | Command | What it does |
 |---|---|
-| **Malac: Open** | Starts `malac web` for the first workspace folder (once per window) and shows the UI in a panel |
+| **Malac: Open** | Connects to the malac daemon (starting it if needed), opens a tab for the first workspace folder, and shows the web UI in a panel |
 | **Malac: Ask About Selection** | Asks a question about the selected code. The prompt includes the file path, the line range and the code. Also in the editor context menu. |
 | **Malac: Run in Terminal** | Opens the malac terminal interface in the workspace folder |
 
-The server stops when the window closes.
+The panel shows the daemon's workspaces, so the agents you start there also appear in the terminal UI and the browser, and they keep running when the window closes.
 
-Under the hood, the extension starts `malac web --port 0 --json-ready --cwd <folder>`, reads the URL and token from the JSON line malac prints, and embeds the page in a webview.
+Under the hood, the extension runs `malac web --port 0 --json-ready --cwd <folder>`, which makes sure the [daemon](Workspaces-tabs-and-the-daemon) runs, adds or activates a tab for the folder, and prints one JSON line with the URL and token; the extension embeds that page in a webview. On macOS, a daemon started this way runs the control service as the editor's, so desktop control needs its permissions granted to the editor; see [macOS permissions](Computer-and-browser-control#macos-permissions).
 
 ## Settings
 

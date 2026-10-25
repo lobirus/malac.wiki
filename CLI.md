@@ -7,7 +7,7 @@ malac [OPTIONS] [PROMPT]...
 malac <COMMAND>
 ```
 
-`malac <prompt>` starts working on the prompt right away. `malac` alone opens an interactive session. Everything after the options is the prompt; quoting it is optional.
+`malac <prompt>` starts working on the prompt right away, in a new tab of your last workspace. `malac` alone reopens the last workspace. Everything after the options is the prompt; quoting it is optional. Interactive sessions run in the [daemon](Workspaces-tabs-and-the-daemon); `-p`, `--json` and piped input run in their own process.
 
 If the prompt starts with a subcommand name but does not parse as that subcommand, it is still a prompt: `malac web scraper for the docs` runs a prompt, `malac web --open` runs the web UI. `malac -- <prompt>` is always a prompt.
 
@@ -15,7 +15,7 @@ If the prompt starts with a subcommand name but does not parse as that subcomman
 
 ### Session options
 
-These apply to `malac` and to `malac web`.
+These apply to `malac` and to `malac web` (for the tab `--cwd` opens).
 
 | Option | Meaning |
 |---|---|
@@ -23,27 +23,33 @@ These apply to `malac` and to `malac web`.
 | `--profile <name>` | Apply `[profiles.<name>]` from the configuration |
 | `--mode <ask\|edits\|autopilot>` | Permission mode |
 | `-y, --autopilot` | Never ask for permission; same as `--mode autopilot`. Deny rules still apply. |
-| `--cwd <dir>` | Working directory |
+| `--cwd <dir>` | Working directory: the folder of the new tab |
 | `--no-control` | Do not connect the computer and browser control service |
 | `-v, --verbose` | Show model reasoning as it streams |
+
+### Workspace options
+
+For the interactive interfaces, which are daemon clients. See [Workspaces, tabs and the daemon](Workspaces-tabs-and-the-daemon).
+
+| Option | Meaning |
+|---|---|
+| `-n, --new` | Start a fresh workspace; the current one stays resumable |
+| `-w, --workspace <name\|id>` | Open a workspace by name or id. Cannot be combined with `-n`. |
+| `--name <name>` | Name the new tab, or with `-n` the new workspace |
+| `-c, --continue` | Continue the most recent session in this folder, in its tab |
+| `-r, --resume <id>` | Resume a session by id, in the tab that holds it or a tab for its folder |
 
 ### Run options
 
 | Option | Meaning |
 |---|---|
-| `-p, --print` | Answer the prompt and exit instead of staying interactive |
-| `--json` | Stream events as JSON lines instead of rendering them; exits after the turn |
+| `-p, --print` | Answer the prompt and exit instead of staying interactive; runs in this process |
+| `--json` | Stream events as JSON lines instead of rendering them; exits after the turn; runs in this process |
 | `--plain` | Use the line-based interface instead of the full-screen one |
-| `-c, --continue` | Continue the most recent session in this directory |
-| `-r, --resume <id>` | Resume a session by id |
-| `--web` | Also serve the web UI for this session (default: `web.enabled`) |
-| `--no-web` | Do not serve the web UI, even if `web.enabled` is set |
-| `--web-remote` | Serve the web UI to other machines too; implies `--web` (default: `web.remote`) |
-| `--web-port <port>` | Port for the web UI (default: `web.port`, or any free port if it is taken) |
 | `-h, --help` | Print help |
 | `-V, --version` | Print the version |
 
-Piped stdin is added to the prompt. See [Plain mode and scripting](Plain-mode-and-scripting).
+Piped stdin is added to the prompt and runs in this process. See [Plain mode and scripting](Plain-mode-and-scripting). The daemon always serves the [web UI](Web-UI), so no option is needed for it: `malac web` prints its address.
 
 ### Exit status
 
@@ -56,7 +62,9 @@ Piped stdin is added to the prompt. See [Plain mode and scripting](Plain-mode-an
 
 | Command | What it does |
 |---|---|
-| `malac web` | Serve the web UI |
+| `malac web` | Make sure the daemon runs and print or open its web UI |
+| `malac daemon` | Run, start, stop or inspect the background daemon |
+| `malac workspaces` | List, rename or delete workspaces |
 | `malac sessions` | List, show or delete saved sessions |
 | `malac provider` | Add or list model providers |
 | `malac models` | List the models every configured provider offers |
@@ -69,19 +77,48 @@ Piped stdin is added to the prompt. See [Plain mode and scripting](Plain-mode-an
 ### `malac web`
 
 ```text
-malac web [--host <addr>] [--remote] [--port <port>] [--token <token>] [--open] [--json-ready] [SESSION OPTIONS]
+malac web [--open] [--json-ready] [--port <port>] [--host <addr>] [--remote] [--token <token>] [SESSION OPTIONS]
 ```
 
 | Option | Meaning |
 |---|---|
-| `--host <addr>` | Bind address (default `127.0.0.1`, or `0.0.0.0` with `--remote`) |
-| `--remote` | Accept connections from other machines. The token is still required. |
-| `--port <port>` | Port to listen on; `0` picks a free one (default `web.port`, `7700`) |
-| `--token <token>` | Use this token instead of a random one. Env: `MALAC_WEB_TOKEN`. |
 | `--open` | Open the UI in the default browser |
-| `--json-ready` | Print one JSON line with the URL and token once listening, for editor integrations |
+| `--json-ready` | Print one JSON line with the URL and token, then stay attached until stopped (for editor integrations) |
+| `--cwd <dir>` | Add a tab for this folder to the current workspace, or activate the one that exists |
+| `--port <port>` | Port, if this starts the daemon (default `web.port`, `7700`, or any free port if taken); `0` picks one |
+| `--host <addr>` | Bind address, if this starts the daemon (default `web.host`, or `0.0.0.0` with `--remote`) |
+| `--remote` | Accept connections from other machines, if this starts the daemon. The token is still required. |
+| `--token <token>` | Use this token instead of the saved one, if this starts the daemon. Env: `MALAC_WEB_TOKEN`. |
 
-See [Web UI](Web-UI).
+When the daemon already runs, it keeps its own address and token; `malac daemon restart --remote` opens it to other machines. See [Web UI](Web-UI).
+
+### `malac daemon`
+
+```text
+malac daemon [run|start|stop|status|restart]
+```
+
+| Subcommand | Meaning |
+|---|---|
+| `start` (default) | Start in the background unless one is running; output goes to `~/.malac/daemon.log` |
+| `run` | Run in the foreground |
+| `status [--json]` | Whether it runs, its version, address, clients, workspaces, running agents and jobs, and when it exits. Exits with status 1 when it is not running. |
+| `stop [--force]` | Stop it. Refused while agents or jobs run, unless `--force`. |
+| `restart [--force]` | Stop and start again, for example to use an updated malac. Same `--force` rule. |
+
+`run`, `start` and `restart` take `--port`, `--host`, `--remote` and `--token` (env `MALAC_WEB_TOKEN`), as for `malac web`.
+
+### `malac workspaces`
+
+```text
+malac workspaces [list | rename <workspace> <name> | delete <workspace> [--force]]
+```
+
+| Subcommand | Meaning |
+|---|---|
+| `list` (default) | Workspaces, the last used one marked with `*`, with tab count, running agents and last change |
+| `rename <workspace> <name>` | Rename a workspace, given by name or id |
+| `delete <workspace>` | Delete a workspace; its sessions stay on disk. `--force` deletes it even while its agents work, stopping them. |
 
 ### `malac sessions`
 
@@ -177,6 +214,7 @@ malac-control [--config <path>] <COMMAND>
 | `stdio` | Serve MCP on stdin and stdout. This is how malac spawns it. |
 | `serve` | Serve MCP over WebSocket and advertise it in `~/.malac/control.json` |
 | `profiles` | List configured and system browser profiles |
+| `permissions [--request] [--json]` | Show the macOS permissions desktop control needs (Screen Recording, Accessibility) and which app holds them; `--request` asks for the missing ones and opens System Settings |
 
 | Option | Meaning |
 |---|---|

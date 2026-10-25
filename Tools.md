@@ -20,6 +20,9 @@ Every agent gets the built-in tools below, plus the tools of connected [MCP serv
 | `write` | Edit | Create or overwrite a file | path |
 | `edit` | Edit | Replace an exact string in a file | path |
 | `bash` | Execute | Run a shell command | each command segment |
+| `job_list` | Safe | List background jobs | none |
+| `job_output` | Safe | Show a job's latest output | none |
+| `job_kill` | Execute | Stop a job and its processes | job id |
 | `glob` | Safe | Find files by pattern | none |
 | `grep` | Safe | Search file contents | none |
 | `web_fetch` | Execute | Fetch a URL | host |
@@ -83,12 +86,22 @@ Runs a command in the working directory and returns combined stdout and stderr.
 | `command` | string | The command |
 | `description` | string | A few words on what it does |
 | `timeout` | integer | Seconds before the command is killed (default 120, max 1800) |
-| `background` | bool | Start without waiting; output goes to a log file in `~/.malac/logs/` |
+| `background` | bool | Start without waiting: the command becomes a [job](Jobs) that keeps running, with its output in `~/.malac/jobs/<id>.log` |
 
 - Each call starts a fresh shell (your `$SHELL` if it is bash or zsh, else `/bin/sh`), so `cd` does not persist.
 - stdin is closed; `PAGER` and `GIT_PAGER` are `cat`, and `MALAC=1` is set so scripts can tell.
 - A non-zero exit, a timeout or a cancellation is reported as an error, with the exit code.
 - On timeout or Ctrl+C, the whole process group is killed.
+
+## Jobs
+
+Background commands (`bash` with `background: true`) become jobs that outlive the agent's turn. See [Jobs](Jobs).
+
+| Tool | Arguments | What it does |
+|---|---|---|
+| `job_list` | none | Jobs, newest first, with status, process id and working directory |
+| `job_output` | `id`, `tail` (lines from the end, default 100, max 2000) | The latest output, and whether the job still runs |
+| `job_kill` | `id` | SIGTERM to the job's process group, then SIGKILL after 3 seconds |
 
 ## Search
 
@@ -157,12 +170,12 @@ See [Subagents](Subagents).
 
 | Tool | Arguments |
 |---|---|
-| `agent_spawn` | `task` (the complete brief), `label`, `agent` (an agent type), `model`, `read_only`, `background` |
+| `agent_spawn` | `task` (the complete brief), `label`, `agent` (an agent type), `model` (chosen from the models listed in the system prompt), `read_only`, `background` |
 | `agent_wait` | `ids` (default: all subagents still working), `timeout` (seconds, default 1800) |
 | `agent_send` | `id`, `message`, `background` |
 | `agent_list` | none |
 
-Agents at `agents.max_depth` do not get these tools.
+Agents at `agents.max_depth` (default 3) do not get these tools.
 
 ## malac itself
 

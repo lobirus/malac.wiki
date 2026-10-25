@@ -57,6 +57,8 @@ You need Docker, malac from [tutorial 1](Tutorial-1-Your-first-task), and an emb
 
    With OpenAI instead, leave out `[providers.local]` and use `provider = "openai"` and `model = "text-embedding-3-small"`.
 
+   If malac's daemon is already running, restart it so every tab loads the new settings: `malac daemon restart`.
+
 3. **Index what you already have.** If you saved memories before, put them in the collection. malac creates it on first use:
 
    ```bash

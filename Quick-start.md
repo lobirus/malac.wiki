@@ -57,11 +57,13 @@ With `-p`, malac answers and exits, which is handy in scripts. See [Plain mode a
 ## 4. Work interactively
 
 ```bash
-malac              # interactive session
+malac              # interactive: reopens your last workspace
+malac -n           # a fresh workspace
 malac -c           # continue the last session in this directory
-malac --web        # interactive, with the web UI attached
-malac web --open   # web UI only, opened in your browser
+malac web --open   # the same sessions in your browser
 ```
+
+Interactive sessions run in the malac daemon, which starts by itself: quitting leaves the agents working, and `malac` brings you back to them from any folder. A workspace holds tabs, one per project folder; `malac <prompt>` adds a tab for the folder you are in. See [Workspaces, tabs and the daemon](Workspaces-tabs-and-the-daemon).
 
 In a session, type a prompt and press Enter. The full-screen UI has menus (<kbd>F9</kbd>), a model picker (<kbd>F4</kbd>) and help (<kbd>F1</kbd>); see [The terminal UI](The-terminal-UI). Slash commands work in both interfaces:
 

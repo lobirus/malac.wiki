@@ -26,9 +26,9 @@ The script downloads the latest [GitHub release](https://github.com/lobirus/mala
 |---|---|---|
 | macOS, Apple silicon | `aarch64-apple-darwin` | prebuilt |
 | macOS, Intel | `x86_64-apple-darwin` | prebuilt |
-| Linux, x86-64 | `x86_64-unknown-linux-gnu` | built from source |
+| Linux, x86-64 | `x86_64-unknown-linux-gnu` | prebuilt |
 
-When the release has no archive for your machine, as for Linux in {tag}, the script builds malac from source instead. That needs Rust 1.86 or newer from [rustup.rs](https://rustup.rs) or `brew install rust`, and `git`. A source build takes a few minutes.
+When the release has no archive for your machine (another CPU or system), the script builds malac from source instead. That needs Rust 1.86 or newer from [rustup.rs](https://rustup.rs) or `brew install rust`, and `git`. A source build takes a few minutes.
 
 The binaries go to `~/.local/bin`. If that directory is not on your `PATH`, the script tells you what to add to your shell profile:
 
@@ -67,14 +67,14 @@ The formula builds the tagged release from source with Homebrew's Rust; `brew in
 
 ## Release archives and the macOS installer
 
-Each [release](https://github.com/lobirus/malac/releases) contains these files; <a href={links.release}>{tag}</a> has all but the Linux archive:
+Each [release](https://github.com/lobirus/malac/releases), <a href={links.release}>{tag}</a> included, contains these files:
 
 | File | Contents |
 |---|---|
 | `malac-<version>-aarch64-apple-darwin.tar.gz` | macOS, Apple silicon |
 | `malac-<version>-x86_64-apple-darwin.tar.gz` | macOS, Intel |
 | `malac-<version>-macos.pkg` | Universal macOS installer; puts both binaries in `/usr/local/bin` |
-| `malac-<version>-x86_64-unknown-linux-gnu.tar.gz` | Linux, x86-64 (not attached yet) |
+| `malac-<version>-x86_64-unknown-linux-gnu.tar.gz` | Linux, x86-64 |
 | `malac-vscode-<version>.vsix` | The VS Code extension |
 | `SHA256SUMS` | Checksums of every file |
 
@@ -115,7 +115,7 @@ malac-control --help
     Then restart the terminal. Alternatively, run `malac-control serve` in a terminal that already has both; malac connects to it automatically. Browser control needs neither permission.
 **Linux**
 
-    {tag} has no Linux archive yet, so the install script builds from source: install Rust 1.86 or newer and `git` first. Release builds, once attached, target x86-64 glibc. A source build of `malac-control` needs the X11 and D-Bus development headers, for example on Debian or Ubuntu:
+    The release archive targets x86-64 Linux with glibc, and the install script uses it. On other machines the script builds from source: install Rust 1.86 or newer and `git` first. A source build of `malac-control` needs the X11 and D-Bus development headers, for example on Debian or Ubuntu:
 
     ```bash
     sudo apt-get install -y libxcb1-dev libxrandr-dev libdbus-1-dev pkg-config

@@ -29,14 +29,16 @@ malac is opinionated: it is built around its author's workflow and changes whene
 
 ## Using malac
 
-- [The terminal UI](The-terminal-UI): malac's full-screen terminal interface, with a menu bar, session tabs, a sidebar, a status line and a function-key bar.
+- [Workspaces, tabs and the daemon](Workspaces-tabs-and-the-daemon): How malac keeps your work in a per-user daemon, organised as workspaces of tabs, so agents outlive the terminal and every client shares them.
+- [The terminal UI](The-terminal-UI): malac's full-screen terminal interface, with a menu bar, workspace tabs, agents per tab, a status line and a function-key bar.
 - [Plain mode and scripting](Plain-mode-and-scripting): The line-based interface, one-shot prompts with -p, piping stdin, and JSON output for scripts and CI.
 - [Sessions](Sessions): Where malac keeps transcripts, how to continue and resume sessions, and how compaction works.
+- [Jobs](Jobs): Background processes that agents start, such as dev servers and watchers, and how to watch and stop them.
 - [Permissions and autopilot](Permissions-and-autopilot): Permission modes, allow and deny rules, and what autopilot does and does not protect you from.
 - [Subagents](Subagents): How malac delegates work to subagents that run in parallel, and how to watch and steer them.
 - [Memory](Memory): Long-term memory as Markdown files, with optional semantic search and automatic recall through Milvus.
 - [Computer and browser control](Computer-and-browser-control): malac-control exposes the desktop and Chrome as MCP tools, with isolated browser profiles.
-- [Web UI](Web-UI): Watch and steer agents in the browser, answer approvals and change every setting.
+- [Web UI](Web-UI): The daemon's web UI - workspaces, tabs, agents, jobs, approvals and every setting, in the browser.
 - [VS Code](VS-Code): The malac extension for VS Code and compatible editors embeds the web UI in an editor panel and adds two commands.
 - [MCP servers](MCP-servers): Connect Model Context Protocol servers over stdio, streamable HTTP or WebSocket.
 - [Configure malac by asking](Configure-malac-by-asking): malac can inspect and change its own configuration, store API keys and install updates when you ask.
@@ -50,6 +52,7 @@ malac is opinionated: it is built around its author's workflow and changes whene
 - [Tools](Tools): The built-in tools malac's agents use, their arguments and their permission kinds.
 - [Control service tools](Control-service-tools): The computer_* and browser_* tools served by malac-control.
 - [JSON events](JSON-events): The event stream printed by malac --json, one JSON object per line.
+- [Protocol](Protocol): A summary of the malac daemon's WebSocket and HTTP API, for people writing clients.
 - [Environment variables](Environment-variables): Environment variables read by malac, malac-control and the install script.
 
 ## Guides

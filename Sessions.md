@@ -2,26 +2,25 @@
 
 *Where malac keeps transcripts, how to continue and resume sessions, and how compaction works.*
 
-Every agent, including every subagent, writes an append-only transcript to `~/.malac/sessions/<id>.jsonl`. It records the session's metadata (label, parent, model, working directory), every message, token usage and compaction summaries. The files are plain JSON lines: readable, greppable and deletable.
+A session is one agent's conversation. In the interactive interfaces, sessions live in the tabs of a [workspace](Workspaces-tabs-and-the-daemon); this page is about the transcripts behind them. Every agent, including every subagent, writes an append-only transcript to `~/.malac/sessions/<id>.jsonl`. It records the session's metadata (label, parent, model, working directory), every message, token usage and compaction summaries. The files are plain JSON lines: readable, greppable and deletable.
 
 ## Continue and resume
 
 ```bash
 malac -c                 # continue the most recent session in this directory
 malac -r 019a1f3c-…      # resume a session by id
-malac -c fix the second failure too   # continue, with a new prompt
 ```
 
-Resuming replays the transcript from its last compaction, so the agent has the same context it had when you left.
+In the interactive interfaces, the session opens in the workspace tab that holds it, or in a tab for its folder. Resuming replays the transcript from its last compaction, so the agent has the same context it had when you left. After the daemon restarts, every agent in your workspaces is a saved session until you prompt it, which resumes it the same way.
 
 Inside a session:
 
 | Command | What it does |
 |---|---|
-| `/resume` | List the 10 most recent sessions |
-| `/resume <id>` | Switch to that session |
-| `/sessions` | List the 20 most recent sessions |
-| `/clear` or `/new` | Start a new session |
+| `/resume` | List recent sessions (in the full-screen UI: the session picker, also <kbd>F7</kbd>) |
+| `/resume <id>` | Open that session |
+| `/sessions` | List recent sessions |
+| `/clear` or `/new` | Start a new agent in the tab |
 | `/compact` | Summarize the conversation now to free context |
 | `/cost` | Input, cached and output tokens, and cost so far |
 

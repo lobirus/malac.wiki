@@ -10,7 +10,7 @@ Three kinds of Markdown files shape how malac works, without any code:
 | Skill | Instructions for a specific kind of task, read when it applies | `…/skills/<name>/SKILL.md` |
 | Instructions | Standing rules for every session | `AGENTS.md`, `MALAC.md` or `CLAUDE.md` |
 
-malac reads them when a session starts. Restart the session (or open a new one) after changing them.
+malac reads them when a tab loads. After changing them, open a new tab for the folder (<kbd>Ctrl</kbd>+<kbd>T</kbd> in the terminal UI) or run `malac daemon restart`.
 
 ## Agent types
 

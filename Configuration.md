@@ -14,7 +14,7 @@ malac is configured with TOML. Files are merged in this order; later sources win
 
 > [!WARNING]
 > **Project files are restricted**
-> A project file cannot set `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web`, `update` or `profiles`: cloning a repository should never be enough to run commands, widen permissions or send your credentials elsewhere. malac ignores those keys with a warning. Set `trust_project_config = true` in your user config to lift this.
+> A project file cannot set `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web`, `update`, `daemon` or `profiles`: cloning a repository should never be enough to run commands, widen permissions or send your credentials elsewhere. malac ignores those keys with a warning. Set `trust_project_config = true` in your user config to lift this.
 
 A complete example lives in the repository at [`examples/config.toml`](https://github.com/lobirus/malac/blob/main/examples/config.toml). You can also change any key by [asking malac](Configure-malac-by-asking) or in the [web UI](Web-UI).
 
@@ -59,16 +59,23 @@ Per-model settings. Quote the table name, since it contains a `/`.
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
+| `description` | string | none | What the model is good at, such as `"fast and cheap"`. Listed to agents that can delegate, so they pick a model per subagent. |
 | `context_window` | integer | `200000` | Context size in tokens. Compaction starts at 80% of this. |
 | `max_output_tokens` | integer | `16384` | `max_tokens` sent with each request |
 | `vision` | bool | assumed `true` | Set `false` to route images through `vision_model` |
 | `thinking_budget` | integer | none | Anthropic extended thinking budget, in tokens |
 | `temperature` | float | provider default | Sampling temperature |
 
+Agents that can delegate get an "Available models" section in their system prompt: every model in the providers' `models` lists, plus every model here with a `description`. See [Subagents](Subagents#picking-a-model-per-subagent).
+
 ```toml
 [models."lora/default"]
+description = "general purpose"
 context_window = 200000
 vision = false
+
+[models."lora/fast"]
+description = "fast and cheap: searches, summaries, mechanical edits"
 ```
 
 ## `[profiles.<name>]`
@@ -164,7 +171,7 @@ See [Memory](Memory) and [Vector memory with Milvus](Vector-memory-with-Milvus).
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `max_depth` | integer | `2` | How deep subagents may nest |
+| `max_depth` | integer | `3` | How deep subagents may nest; agents at the limit get no delegation tools |
 | `max_concurrent` | integer | `4` | Subagents running at the same time |
 
 See [Subagents](Subagents).
@@ -180,12 +187,24 @@ See [Subagents](Subagents).
 
 Not allowed in project files.
 
+Read by the daemon, which serves the web UI and its API, when it starts.
+
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `enabled` | bool | `false` | Serve the web UI with every interactive terminal session |
-| `remote` | bool | `false` | Listen on all interfaces instead of `web.host` |
+| `remote` | bool | `false` | Listen on all interfaces instead of `web.host`. The token is still required. |
 | `host` | string | `"127.0.0.1"` | Bind address when not remote |
-| `port` | integer | `7700` | Web UI port |
+| `port` | integer | `7700` | Port of the daemon and its web UI; any free port when it is taken |
+
+## `[daemon]`
+
+Not allowed in project files. Read when the daemon starts.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `idle_minutes` | integer | `120` | Exit after this long with no clients, running agents or jobs, or pending approvals; `0` never exits |
+| `browse_root` | path | home directory | The web UI's folder and file pickers list only what is below this (`~/` allowed) |
+
+The daemon reads `[daemon]`, `[web]`, `[update]` and `[control]` from the user config only; each tab loads the full configuration for its own folder. See [Workspaces, tabs and the daemon](Workspaces-tabs-and-the-daemon).
 
 ## `[update]`
 
@@ -213,4 +232,6 @@ See [Updating](Updating).
 | `~/.malac/malac.log` | Log output while the full-screen terminal UI is open |
 | `~/.malac/update.json` | Cached update check |
 | `~/.malac/browser/<profile>/` | Browser profile data |
-| `~/.malac/logs/` | Output of background shell commands |
+| `~/.malac/jobs/<id>.json`, `<id>.log` | Background [jobs](Jobs) and their output |
+| `~/.malac/workspaces/<id>.json`, `~/.malac/state.json` | Saved workspaces, and the last one used |
+| `~/.malac/daemon.json`, `daemon.token`, `daemon.lock`, `daemon.log` | The running daemon's address and token, its saved token, its lock and its log |

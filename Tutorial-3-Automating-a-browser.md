@@ -31,12 +31,12 @@ You need Chrome, Chromium, Brave or Edge installed, and malac from [tutorial 1](
    ```
 
    ```text
-   ● control (27 tools)
+   ● control (28 tools)
 
    computer_screenshot, computer_click, …, browser_profiles, browser_open, …
    ```
 
-   `control` is the control service: 11 `computer_*` tools and 16 `browser_*` tools. malac spawned it for this command and will do so for every session. If you see `✗ control`, the error below it says why. This tutorial only uses the browser, so the macOS desktop permissions are not needed.
+   `control` is the control service: 12 `computer_*` tools and 16 `browser_*` tools. `malac mcp` started its own copy for this check; your interactive sessions use the one the daemon connects when it starts. If you see `✗ control`, the error below it says why. This tutorial only uses the browser, so the macOS desktop permissions are not needed.
 
 
 ## Create a profile
@@ -142,7 +142,7 @@ You need Chrome, Chromium, Brave or Edge installed, and malac from [tutorial 1](
 ## Logins persist
 
 
-1. **Close the browser and the session.** Ask "close the quotes browser" (`browser_close`), or just quit malac: the control service closes the browsers it launched when it stops.
+1. **Close the browser.** Ask "close the quotes browser" (`browser_close`). Quitting the terminal UI does not close it: the daemon keeps the control service, and its browsers, running. The control service closes the browsers it launched when it stops, for example with `malac daemon stop`.
 
 2. **Come back later.** In a new session:
 

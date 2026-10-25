@@ -16,9 +16,11 @@
 - [Tutorial 6: Customizing malac](Tutorial-6-Customizing-malac)
 
 **Using malac**
+- [Workspaces, tabs and the daemon](Workspaces-tabs-and-the-daemon)
 - [The terminal UI](The-terminal-UI)
 - [Plain mode and scripting](Plain-mode-and-scripting)
 - [Sessions](Sessions)
+- [Jobs](Jobs)
 - [Permissions and autopilot](Permissions-and-autopilot)
 - [Subagents](Subagents)
 - [Memory](Memory)
@@ -36,6 +38,7 @@
 - [Tools](Tools)
 - [Control service tools](Control-service-tools)
 - [JSON events](JSON-events)
+- [Protocol](Protocol)
 - [Environment variables](Environment-variables)
 
 **Guides**

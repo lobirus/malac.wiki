@@ -11,23 +11,30 @@ Type a slash command at the prompt of an interactive session. They work the same
 | `/mode [ask\|edits\|autopilot]` | | Show or change the permission mode |
 | `/agents` | | Show subagents, their status and what they are doing |
 | `/compact` | | Summarize the conversation to free context |
-| `/clear` | `/new` | Start a new session |
+| `/clear` | `/new` | Start a new agent in this tab; the current one stays saved |
 | `/resume [id]` | | List recent sessions, or resume one |
 | `/sessions` | | List recent sessions |
 | `/cost` | `/usage` | Token usage and cost of this session |
 | `/mcp` | | Connected tool servers and their tool counts |
 | `/memory` | | Saved memories |
-| `/web [remote]` | | Serve the web UI for this session; `remote` serves it to other machines too |
+| `/web` | | Show the web UI's address |
 | `/help` | `/?` | List commands |
-| `/exit` | `/quit`, `/q` | Quit |
+| `/exit` | `/quit`, `/q` | Quit this terminal; agents keep working in the daemon |
+
+The full-screen UI adds two:
+
+| Command | What it does |
+|---|---|
+| `/cd [folder]` | Open a folder in a new tab; without a folder, the folder browser |
+| `/jobs` | The [jobs](Jobs) view: background processes the agents started |
 
 ## Notes
 
 - In the full-screen UI, `/model` without an argument opens the model picker, `/resume` without an id and `/sessions` open the session list, `/agents` opens the agents view, and `/help` the key reference. Typing `/` shows matching commands as you type.
 - `/model` with a new model applies from the next message. The model picker in the terminal UI and the model menu in the web UI do the same.
-- `/mode` changes the mode for the whole session, subagents included. `/mode yolo` and `/mode auto` mean `autopilot`.
+- `/mode` changes the mode of this tab, subagents included. `/mode yolo` and `/mode auto` mean `autopilot`.
 - `/cost` prints input, cached and output tokens and the cost: `input 3312 · cached 0 · output 366 · $0.0024`.
-- `/web` prints the URL with its token. Once serving, approvals appear in the terminal and the web UI, and the first answer wins.
+- `/web` prints the daemon's web UI address with its token. Approvals appear in every connected client, and the first answer wins. In a session running in its own process (when the daemon cannot be reached), `/web` starts a web UI for that session instead.
 - `/resume` without an id lists the 10 most recent sessions; `/sessions` lists 20.
 
 ## Keys

@@ -22,7 +22,7 @@ Install malac there as usual ([Installation](Installation)); you only need the `
 
 ## 2. Prepare the desktop
 
-**macOS.** Desktop control needs the **Screen Recording** (Screen & System Audio Recording on macOS 15 and later) and **Accessibility** permissions, and macOS grants them to the app that started `malac-control`. The reliable way is to start the service from a terminal inside the remote machine's desktop session, for example over Screen Sharing, and grant that terminal both permissions in **System Settings → Privacy & Security**. If a permission is missing, the tools report which app or binary macOS wants it granted to; add that one with **+** in the same settings pane. Browser control needs neither permission.
+**macOS.** Desktop control needs the **Screen Recording** (Screen & System Audio Recording on macOS 15 and later) and **Accessibility** permissions, and macOS grants them to the app that started `malac-control`. The reliable way is to start the service from a terminal inside the remote machine's desktop session, for example over Screen Sharing, and grant that terminal both permissions in **System Settings → Privacy & Security**. Check from a terminal there with `malac-control permissions`, which shows what is granted and to which app; `malac-control permissions --request` shows the macOS prompts and opens System Settings at what is missing. Add that app with **+** if it is not listed. See [macOS permissions](Computer-and-browser-control#macos-permissions). Browser control needs neither permission.
 
 **Linux.** Run the service inside the remote user's graphical session, so that it can reach the display. A source build of `malac-control` needs the X11 and D-Bus headers (see [Installation](Installation)).
 
@@ -77,16 +77,22 @@ token_env = "MALAC_REMOTE_CONTROL_TOKEN"
 
 ```bash
 export MALAC_REMOTE_CONTROL_TOKEN=...   # the token from step 3
-malac mcp
+malac mcp                               # checks the connection from this shell
 ```
 
 ```text
-● control (27 tools)
+● control (28 tools)
 ```
 
-With `[control] url` set, malac connects only to that address: it no longer reads the local `~/.malac/control.json` or spawns a local `malac-control`. Remove `url` to go back to local control. If the connection fails, `malac mcp` shows the error under `control`, and so does **View → MCP servers** in the terminal UI.
+Then restart the daemon **from that same shell**, so it reads the new `[control]` settings and has the token variable in its environment (the daemon keeps the environment it was started with, and connects the control service once when it starts):
 
-To switch between local and remote per run, put the `[control]` table in a [profile](Configure-a-provider#profiles):
+```bash
+malac daemon restart
+```
+
+With `[control] url` set, malac connects only to that address: it no longer reads the local `~/.malac/control.json` or spawns a local `malac-control`. Remove `url` and restart the daemon to go back to local control. If the connection fails, `malac mcp` shows the error under `control`; in the terminal UI, the **View** menu says the control service is not connected and the status line shows `control unavailable`.
+
+To use the remote machine for one-off runs only, put the `[control]` table in a [profile](Configure-a-provider#profiles) and pass it to a run in its own process:
 
 ```toml
 [profiles.remote.control]
@@ -95,7 +101,7 @@ token_env = "MALAC_REMOTE_CONTROL_TOKEN"
 ```
 
 ```bash
-malac --profile remote
+malac -p --profile remote "check the sign-up page on the remote machine"
 ```
 
 ## 6. Browser profiles on the remote machine
@@ -123,12 +129,14 @@ Say the remote machine runs a development build of your web app on port 3000, an
    MALAC_CONTROL_TOKEN=... malac-control serve
    ```
 
-2. On your machine, open the tunnel and start malac with the remote profile:
+2. On your machine, open the tunnel and start malac:
 
    ```bash
    ssh -N -L 7878:127.0.0.1:7878 user@remote-host &
-   malac --profile remote
+   malac --name signup-test
    ```
+
+   With `[control] url` in your user config (step 5), every tab of the daemon drives the remote machine.
 
 3. Ask for the test, and say where things are:
 

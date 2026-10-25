@@ -16,7 +16,7 @@ In this tutorial you install malac, connect it to a model, let it fix a small bu
    The script ends with the installed version and the next steps:
 
    ```text
-   Installed malac 0.1.2 to /Users/you/.local/bin
+   Installed malac 1.0.0 to /Users/you/.local/bin
    ```
 
    If it says `~/.local/bin` is not on your `PATH`, add the `export` line it prints to your shell profile and open a new terminal. Other ways to install are on the [Installation](Installation) page.
@@ -108,7 +108,10 @@ In this tutorial you install malac, connect it to a model, let it fix a small bu
    › /cost
    input 3312 · cached 0 · output 366 · $0.0024
    › /exit
+   the session keeps running in the daemon; `malac --plain` returns to it
    ```
+
+   Interactive sessions live in the malac daemon, which started by itself the first time. The session is a tab in your workspace; see [Workspaces, tabs and the daemon](Workspaces-tabs-and-the-daemon).
 
 
 Your wording and steps will differ: models phrase things differently and may check their work another way. What matters is the pattern: read freely, ask before changing anything, verify, report.

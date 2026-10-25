@@ -78,13 +78,13 @@ You need malac with a working provider, from [tutorial 1](Tutorial-1-Your-first-
 ## Delegate two tasks
 
 
-1. **Start malac with the web UI attached.**
+1. **Start malac and open the web UI.**
 
    ```bash
-   malac --web
+   malac --name shop
    ```
 
-   The terminal UI opens. The welcome screen lists the web UI's address next to `web`, with its per-run token; click it (or the `web` segment in the status line) to copy it, and open it in your browser. The **Web** menu shows it too, with **Copy URL**. Without `--web`, **Web → Serve on this machine** starts it at any time. (In the line mode, `malac --plain --web` prints the address at start-up as `web UI: http://127.0.0.1:7700/?token=…`.)
+   The terminal UI opens in a new tab named `shop` for this folder. The daemon behind it always serves the web UI: the welcome screen lists its address next to `web`, with its token; click it (or the `web` segment in the status line) to copy it, and open it in your browser. **Web → Show the address** shows it too, and `malac web --open` in another terminal opens it directly.
 
 2. **Ask for parallel work.** Be explicit about the split; it helps the agent write complete briefs:
 
@@ -114,7 +114,7 @@ While they work, look at the same tree in three places.
   └ edit cart.py
 ```
 
-Click a card (or press <kbd>Tab</kbd>, select it and press <kbd>Enter</kbd>) to open that subagent's own transcript, with a breadcrumb above it; <kbd>Esc</kbd> takes you back. On a wide terminal the sidebar lists the tree with each agent's step; <kbd>Ctrl</kbd>+<kbd>G</kbd> toggles it. <kbd>F3</kbd> opens the agents view, where <kbd>Enter</kbd> opens an agent, <kbd>Tab</kbd> opens it in a tab of its own and <kbd>Ctrl</kbd>+<kbd>X</kbd> stops it. The status line counts the running agents (`⠋ 2 agents`), and a click there opens the same view. When a card finishes, it shows `◆ done` and the first line of its report.
+Click a card (or press <kbd>Tab</kbd>, select it and press <kbd>Enter</kbd>) to open that subagent's own transcript, with a breadcrumb above it; <kbd>Esc</kbd> takes you back. On a wide terminal the sidebar lists the tree with each agent's step; <kbd>Ctrl</kbd>+<kbd>G</kbd> toggles it. <kbd>F3</kbd> opens the agent list, and <kbd>F3</kbd> again the **agent map**: the main agent as a box, with `research` and `refactor` to its right, each showing its model, state, current step, tokens and cost. <kbd>Enter</kbd> opens an agent, <kbd>x</kbd> stops it. The status line counts the running agents (`⠋ 2 agents`), and a click there opens the map. When a card finishes, it shows `◆ done` and the first line of its report.
 
 In the line mode, each subagent step is one indented line:
 
@@ -138,7 +138,7 @@ In the line mode, each subagent step is one indented line:
 
 The two `agent_spawn` calls came in one response, so the subagents ran at the same time: their lines interleave.
 
-**In the web UI**, the sidebar shows the agent tree under the session. Click `research` or `refactor` to open its live transcript, with every tool call and its full output. Pending approvals show at the top with **Allow**, **Always allow** and **Deny**.
+**In the web UI**, the tab shows the same transcript, with live subagent cards you can open. The **Agents** page (<kbd>A</kbd>) is a tree of every agent with its status, model and activity, and a live preview of the one you select. Pending approvals show with **Allow**, **Always allow** and **Deny**, and answering in either place closes the dialog in both.
 
 ## Check the result
 

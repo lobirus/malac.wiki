@@ -12,7 +12,8 @@ malac update --check   # only check
 An update downloads the release archive for your machine, verifies it against the release's `SHA256SUMS`, unpacks it next to the installed binaries, and moves the new `malac-control` and `malac` into place with an atomic rename. A rename never disturbs a running process, so:
 
 - running sessions and their subagents keep the version they started with,
-- new sessions use the new version,
+- the [daemon](Workspaces-tabs-and-the-daemon), which holds every interactive session, keeps its version until it restarts,
+- new processes use the new version,
 - `malac-control` is replaced first, so a malac that starts in the middle finds a control service at least as new as itself.
 
 A lock file keeps two malac processes from updating the same directory at once.
@@ -20,8 +21,18 @@ A lock file keeps two malac processes from updating the same directory at once.
 After an update, `malac update` says so:
 
 ```text
-updated to malac 0.2.0. Running sessions keep their version until you restart them.
+updated to malac 1.0.1. Running sessions keep their version until you restart them.
 ```
+
+### Switching the daemon
+
+After an update, your terminal is newer than the daemon. The terminal UI shows `daemon 1.0.0 running; restart it when idle` in the status line, the line mode prints a notice, and `malac daemon status` suggests the same. When no agents or jobs are running, restart it:
+
+```bash
+malac daemon restart
+```
+
+or click the status line note, or choose **Help → Restart the daemon** in the terminal UI. Workspaces and transcripts are kept; open terminals and web pages reconnect, and agents resume from their transcripts when you prompt them. `malac daemon restart` refuses while agents or jobs run, unless `--force`.
 
 ## Update checks
 

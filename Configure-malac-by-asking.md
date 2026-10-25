@@ -37,7 +37,7 @@ An Execute tool, so it asks for approval unless you are in autopilot.
 | `remove_api_key` | Remove a stored key |
 | `install_update` | Install the latest release |
 
-`set` and `unset` edit the user config by default, or the project config with `file: "project"`. Edits keep the comments and layout of your file, and the result is validated before it is saved, so a bad value is rejected instead of breaking your config. Saved settings apply to new sessions; running sessions keep theirs until restarted (a standalone web UI can apply them right away).
+`set` and `unset` edit the user config by default, or the project config with `file: "project"`. Edits keep the comments and layout of your file, and the result is validated before it is saved, so a bad value is rejected instead of breaking your config. Saved settings apply to tabs that load afterwards; a tab that is already loaded keeps its settings until it reloads (the web UI's **Apply** reloads idle tabs, and `malac daemon restart` reloads everything). Settings the daemon itself reads (`[daemon]`, `[web]`, `[update]`, `[control]`) apply when it restarts.
 
 The permission prompt shows exactly what will change, for example:
 

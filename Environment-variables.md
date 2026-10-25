@@ -7,9 +7,9 @@
 | Variable | Meaning |
 |---|---|
 | `MALAC_HOME` | malac's home directory instead of `~/.malac`: configuration, credentials, sessions, memory, browser profiles, logs. `malac-control` uses it too. |
-| `MALAC_LOG` | Log filter, in `tracing` syntax, for example `debug` or `malac_core=debug`. Default `warn`. Logs go to stderr, or to `~/.malac/malac.log` while the full-screen terminal UI is open. |
-| `MALAC_WEB_TOKEN` | Token for `malac web`, instead of a random one (same as `--token`) |
-| `MALAC_WEB_DIR` | Serve the web UI's files from this directory instead of the copies built into the binary, for UI development |
+| `MALAC_LOG` | Log filter, in `tracing` syntax, for example `debug` or `malac_core=debug`. Default `warn`. Logs go to stderr, to `~/.malac/malac.log` while the full-screen terminal UI is open, and to `~/.malac/daemon.log` for the background daemon. |
+| `MALAC_WEB_TOKEN` | Token for the daemon's web UI and API, instead of the one saved in `~/.malac/daemon.token` (same as `--token`); applies when the daemon starts |
+| `MALAC_WEB_DIR` | Serve the web UI's files from this directory instead of the copies built into the binary, for UI development; set it for the daemon |
 | `MALAC_RELEASES` | Release download base for `malac update` and update checks, for mirrors. Default `https://github.com/lobirus/malac/releases`. |
 | `ANTHROPIC_API_KEY` | Key for the built-in `anthropic` provider |
 | `OPENAI_API_KEY` | Key for the built-in `openai` provider |
@@ -17,6 +17,8 @@
 | `TERM` | The full-screen terminal UI needs it set and not `dumb` |
 | `COLORTERM` | `truecolor` or `24bit` makes the terminal UI use 24-bit color; otherwise it uses the 256-color palette |
 | `NO_COLOR` | Any non-empty value turns the terminal UI's colors off |
+
+The daemon keeps the environment it was started with: after changing a variable such as an API key, run `malac daemon restart`.
 
 Provider keys can come from any variable you name with `api_key_env`, and MCP servers, the control service and Milvus read tokens from variables named with `token_env`. `${VAR}` references in MCP `command`, `args`, `env` and `headers` are expanded from the environment.
 

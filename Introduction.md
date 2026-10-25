@@ -21,9 +21,11 @@ Fixed `calc.py:2`: `add` returned `a - b`, now returns `a + b`. Verified with `p
 ## What you get
 
 - **CLI first.** `malac <prompt>` starts working immediately. `malac` alone opens an interactive session in a full-screen [terminal UI](The-terminal-UI), or a line-based one with `--plain`.
+- **Workspaces that outlive the terminal.** A per-user daemon holds your workspaces: sets of tabs, one per project folder, each with its own agents. Close the terminal and the agents keep working; open another terminal or the web UI and pick up where they are. See [Workspaces, tabs and the daemon](Workspaces-tabs-and-the-daemon).
 - **Any provider.** OpenAI-compatible and Anthropic-compatible APIs, several providers at once, per-model settings and profiles. Gateways such as LiteLLM, OpenRouter or Together work, and so do local models through Ollama or vLLM. See [Configure a provider](Configure-a-provider).
 - **Permissions and autopilot.** Three modes (`ask`, `edits`, `autopilot`) plus allow and deny rules. `-y` runs without asking; deny rules still apply. See [Permissions and autopilot](Permissions-and-autopilot).
-- **Subagents.** The agent delegates work to subagents that run in parallel, each with a fresh context. Follow them in the terminal, the web UI or the session log. See [Subagents](Subagents).
+- **Subagents.** The agent delegates work to subagents that run in parallel, each with a fresh context and a model picked for its task. Follow them in the terminal, on the agent map or in the web UI. See [Subagents](Subagents).
+- **Jobs.** Dev servers and watchers the agent starts run as background jobs you can watch and stop. See [Jobs](Jobs).
 - **Memory.** Durable facts are Markdown files, optionally indexed in Milvus for semantic recall. See [Memory](Memory).
 - **Computer and browser control.** `malac-control` is a separate MCP service for screenshots, mouse, keyboard and Chrome automation with isolated profiles. malac starts it automatically. See [Computer and browser control](Computer-and-browser-control).
 - **Web UI and VS Code.** A local web UI with sessions, the subagent tree, live transcripts, approvals and every setting, and a VS Code extension that embeds it. See [Web UI](Web-UI).
@@ -39,6 +41,6 @@ Fixed `calc.py:2`: `add` returned `a - b`, now returns `a + b`. Verified with `p
 
 ## Status
 
-malac is at version 0.1. macOS is the primary platform, Linux is supported, and Windows is untested. Expect rough edges and breaking configuration changes before 1.0. [Things to know](Things-to-know) collects the details worth knowing before you rely on it.
+malac is young software. macOS is the primary platform, Linux is supported, and Windows is not supported yet. It is opinionated: it follows its author's workflow and changes with it. [Things to know](Things-to-know) collects the details worth knowing before you rely on it.
 
 malac is MIT licensed. The source is on [GitHub](https://github.com/lobirus/malac).

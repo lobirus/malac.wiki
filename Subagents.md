@@ -35,10 +35,27 @@ Several `agent_spawn` calls in one response run in parallel, up to `agents.max_c
 ```toml
 [agents]
 max_concurrent = 4   # subagents running at the same time
-max_depth = 2        # how deep subagents may nest
+max_depth = 3        # how deep subagents may nest (the default)
 ```
 
-With `max_depth = 2`, the main agent can start subagents, and they can start their own; agents at depth 2 do not get the delegation tools.
+With `max_depth = 3`, subagents can nest three levels below the main agent; agents at depth 3 do not get the delegation tools.
+
+## Picking a model per subagent
+
+Give your models a `description`, and the agents that can delegate see an **Available models** section in their system prompt: every model in your providers' `models` lists, plus every model with a description, and advice to match the model to the task (a fast, cheap one for searches, summaries and mechanical edits; the strongest one for design, hard debugging and reviews; one with vision for screenshots). The main agent then passes the model it chose to `agent_spawn` as `model`.
+
+```toml
+[models."lora/fast"]
+description = "fast and cheap: searches, summaries, mechanical edits"
+
+[models."lora/smart"]
+description = "strongest reasoning: design, hard bugs, reviews"
+
+[models."lora/vision"]
+description = "reads screenshots and images"
+```
+
+Without a `model` (or an agent type that sets one), a subagent uses the default model. You can also ask for one directly: "use lora/fast for the test runner".
 
 ## What a subagent gets
 
@@ -61,9 +78,9 @@ Everything a subagent does is an event on the same bus as the main agent, so eve
   ✓ tests finished
 ```
 
-The [terminal UI](The-terminal-UI) shows a live card per subagent with its current step; click it (or select it and press <kbd>Enter</kbd>) to open its transcript, and <kbd>Esc</kbd> to come back. <kbd>F3</kbd> opens the agents view across all tabs, where <kbd>Enter</kbd> opens an agent, <kbd>Tab</kbd> opens it in a tab of its own and <kbd>Ctrl</kbd>+<kbd>X</kbd> stops it. The sidebar shows the tab's agent tree. In the line mode, `/agents` prints the tree with each agent's status and current activity.
+The [terminal UI](The-terminal-UI) shows a live card per subagent with its current step; click it (or select it and press <kbd>Enter</kbd>) to open its transcript, and <kbd>Esc</kbd> to come back. The sidebar shows the tab's agent tree. <kbd>F3</kbd> opens every agent of the workspace as a list or as the **agent map** (press <kbd>F3</kbd> again to switch): each agent a box with its model, state, current step, tokens and cost, subagents to the right of their parent. <kbd>Enter</kbd> opens an agent, <kbd>x</kbd> (or <kbd>Ctrl</kbd>+<kbd>X</kbd> in the list) stops it. In the line mode, `/agents` prints the tree with each agent's status and current activity.
 
-**Web UI.** The sidebar shows the agent tree; click a subagent to see its full live transcript. See [Web UI](Web-UI).
+**Web UI.** The **Agents** page is a tree of every live agent with its status, model, activity and cost, and a live preview of the selected one; click a subagent card in a transcript to open its full live transcript. See [Web UI](Web-UI).
 
 **Logs.** Each subagent has its own transcript. `malac sessions show <id>` prints a session and all of its subagents, indented. `malac sessions list --all` includes subagent sessions.
 
@@ -75,7 +92,7 @@ Ctrl+C (or **Stop** in the web UI) cancels the current turn and every subagent i
 
 - Delegation pays off for work that is self-contained and parallel: reviewing several modules, researching several options, running a slow test suite while editing elsewhere.
 - Keep briefs complete. The subagent sees nothing of the parent conversation.
-- Use `read_only` for research and review, and a cheaper `model` for mechanical work.
+- Use `read_only` for research and review, and describe your models so the agent picks a cheaper one for mechanical work.
 - Define reusable roles as [agent types](Writing-agent-types-and-skills).
 
 The tutorial [Delegating to subagents](Tutorial-2-Delegating-to-subagents) shows a full run.
