@@ -79,8 +79,8 @@ You need a Linux server you can reach with `ssh devbox` (any name works; replace
    ```
 
    ```text
-   paired as macbook (3f2a9c1e) with malac 1.1.0 at http://127.0.0.1:7701
-   saved `devbox`: malac 1.1.0 with 0 workspaces · `malac -C devbox` connects
+   paired as macbook (3f2a9c1e) with malac 1.1.1 at http://127.0.0.1:7701
+   saved `devbox`: malac 1.1.1 with 0 workspaces · `malac -C devbox` connects
    ```
 
    The Mac now has a device token of its own, in `~/.malac/connections.json`. The code is used up.

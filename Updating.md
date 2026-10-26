@@ -21,7 +21,7 @@ A lock file keeps two malac processes from updating the same directory at once.
 After an update, `malac update` says so:
 
 ```text
-updated to malac 1.1.0. Running sessions keep their version until you restart them.
+updated to malac 1.1.1. Running sessions keep their version until you restart them.
 ```
 
 ### Switching the daemon

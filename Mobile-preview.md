@@ -1,10 +1,10 @@
 # Mobile (preview)
 
-*Native malac apps for iPhone and Android. Build them from the repository; they pair with a daemon the same way a laptop does.*
+*Native malac apps for Android and iPhone. Download the Android app from the releases or build either one; they pair with a daemon the same way a laptop does.*
 
 > [!NOTE]
-> **Build them yourself**
-> The apps are not in the App Store or Google Play. Build them from [`apps/`](https://github.com/lobirus/malac/tree/main/apps) in the repository, as below. A phone also works without them, through the daemon's [web UI](Web-UI): scan the pairing QR code and the browser opens it.
+> **Not in the stores yet**
+> Every [release](https://github.com/lobirus/malac/releases/latest) has a signed Android APK. The iPhone app is not in the App Store yet; build it from [`apps/ios`](https://github.com/lobirus/malac/tree/main/apps/ios) as below. A phone also works without the apps, through the daemon's [web UI](Web-UI): scan the pairing QR code and the browser opens it.
 
 Native apps for iPhone (SwiftUI, iOS 17+) and Android (Kotlin and Jetpack Compose, Android 8+) are clients of the [daemon](Workspaces-tabs-and-the-daemon), like the terminal UI, the web UI and VS Code, made for checking in on agents away from the desk:
 
@@ -15,7 +15,9 @@ Native apps for iPhone (SwiftUI, iOS 17+) and Android (Kotlin and Jetpack Compos
 - background [jobs](Jobs),
 - notifications when an agent needs you or finishes.
 
-## Building
+## Installing
+
+**Android.** Download `malac-<version>-android.apk` from the [latest release](https://github.com/lobirus/malac/releases/latest) on the phone and open it. Allow installs from that app when Android asks, and choose **Install anyway** if Play Protect warns about an unknown developer. Every release is signed with the same key, so a newer APK installs over the old one and keeps your paired daemons.
 
 **iPhone.** You need Xcode with its iOS platform (Xcode → Settings → Components) and an Apple ID.
 
@@ -26,11 +28,13 @@ cd apps/ios && xcodegen generate && open Malac.xcodeproj
 
 In the Malac target's **Signing & Capabilities**, pick your team (change the bundle identifier `io.malac.app` if Xcode says it is taken), select your phone and run. Turn on Developer Mode on the phone and trust your certificate under Settings → General → VPN & Device Management the first time. With a free Apple ID the build expires after seven days; run it again from Xcode.
 
-**Android.** You need the Android SDK (Android Studio installs it). With the phone connected and USB debugging on:
+**Building Android yourself.** You need the Android SDK (Android Studio installs it). With the phone connected and USB debugging on:
 
 ```bash
 cd apps/android && ./gradlew :app:installDebug
 ```
+
+A debug build installs as "malac debug", next to the released app.
 
 The apps need malac 1.1 or later on the computer.
 

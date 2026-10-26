@@ -154,7 +154,7 @@ The left side shows the working folder, or while the agent works, what it is doi
 | Approvals | `? 2 waiting` when permission requests are pending | Show them |
 | Web | `web` or `web remote` | Copy the URL |
 | Awake | `awake`, while the daemon keeps the machine awake | View menu |
-| Update | `update 1.1.1`, or `restart for 1.1.1` once installed | Update dialog |
+| Update | `update 1.1.2`, or `restart for 1.1.2` once installed | Update dialog |
 | Daemon | `daemon 0.1.2 running; restart it when idle`, when the daemon runs another version than this terminal | Restart the daemon |
 | Control | `control needs permissions` or `control unavailable` | Request macOS permissions |
 | Git branch | The folder's branch | |

@@ -24,6 +24,8 @@ Remote access is off by default. The daemon then serves only **local** requests:
 
 `web.remote = true`, or `--remote` on `malac daemon start`, `restart` or `run`, lets paired devices in. The daemon then listens on every interface, unless `web.host` or `--host` names an address. `--host 127.0.0.1` with `--remote` keeps the daemon off the network and allows only tunnels and SSH.
 
+A restart keeps all of this. `malac daemon restart`, and the terminal UI's restart after an update, bring the daemon back with the same address, remote access and tunnel, so paired phones carry on. Flags on `restart` change them; `malac daemon stop` and then `start` apply your configuration afresh.
+
 `malac remote` (or `malac remote status`) shows whether remote access is on, where the daemon listens and how to reach it:
 
 ```text
@@ -64,8 +66,8 @@ Pairing works with remote access off too, for SSH tunnels and other local client
 
 ```text
 $ malac remote add devbox http://devbox.local:7700 --pair ABCDE-FGHJK
-paired as macbook (3f2a9c1e) with malac 1.1.0 at http://devbox.local:7700
-saved `devbox`: malac 1.1.0 with 2 workspaces · `malac -C devbox` connects
+paired as macbook (3f2a9c1e) with malac 1.1.1 at http://devbox.local:7700
+saved `devbox`: malac 1.1.1 with 2 workspaces · `malac -C devbox` connects
 ```
 
 The URL may be a whole pairing link (`…/#pair=ABCDE-FGHJK`), which carries the code. `--token` saves a token you already have, and `--device-name` sets what the other daemon calls this machine (its host name by default). `add` with an existing name and neither `--pair` nor `--token` changes only the address, for example after a quick tunnel restarted with a new one.
@@ -105,7 +107,9 @@ Open the daemon's address. Without a token, the web UI shows a pairing form; the
 
 ### Tunnels
 
-`malac tunnel <provider>` asks the daemon to run the tool as its child, waits for the public address and prints it with what to know about that kind of tunnel. The daemon stops the tunnel when it stops, or on `malac tunnel stop`; `malac tunnel status` shows it. `[remote] tunnel = "cloudflare"` starts one with the daemon every time. If the daemon is not running, `malac tunnel` starts it for tunnels only: remote access on, listening on loopback.
+`malac tunnel <provider>` asks the daemon to run the tool as its child, waits for the public address and prints it with what to know about that kind of tunnel. The daemon stops the tunnel when it stops, or on `malac tunnel stop`, and starts it again after a restart; `malac tunnel status` shows it.
+
+Some tools wait for you before they give an address. `tailscale serve` on a tailnet where Serve is off prints a link to turn it on, then waits: malac shows that message and link (in the terminal, the Connection dialog and Settings → Remote access), and the tunnel comes up as soon as you are done. `[remote] tunnel = "cloudflare"` starts one with the daemon every time. If the daemon is not running, `malac tunnel` starts it for tunnels only: remote access on, listening on loopback.
 
 | Provider | Runs |
 |---|---|

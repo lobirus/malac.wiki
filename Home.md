@@ -44,7 +44,7 @@ malac is opinionated: it is built around its author's workflow and changes whene
 - [Web UI](Web-UI): The daemon's web UI - workspaces, tabs, agents, jobs, approvals and every setting, in the browser.
 - [VS Code](VS-Code): The malac extension for VS Code and compatible editors - a native chat panel with the current file as context, plus workspace, jobs, sessions and usage views.
 - [Remote access](Remote-access): Run the agents on a server and drive them from a laptop, a phone or another browser. Devices pair once and get a token of their own.
-- [Mobile (preview)](Mobile-preview): Native malac apps for iPhone and Android. Build them from the repository; they pair with a daemon the same way a laptop does.
+- [Mobile (preview)](Mobile-preview): Native malac apps for Android and iPhone. Download the Android app from the releases or build either one; they pair with a daemon the same way a laptop does.
 - [MCP servers](MCP-servers): Connect Model Context Protocol servers over stdio, streamable HTTP or WebSocket.
 - [Configure malac by asking](Configure-malac-by-asking): malac can inspect and change its own configuration, store API keys, manage plugins and install updates when you ask.
 - [Updating](Updating): How malac checks for and installs new releases without interrupting running agents.
