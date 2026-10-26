@@ -16,7 +16,7 @@ In this tutorial you install malac, connect it to a model, let it fix a small bu
    The script ends with the installed version and the next steps:
 
    ```text
-   Installed malac 1.0.0 to /Users/you/.local/bin
+   Installed malac 1.0.1 to /Users/you/.local/bin
    ```
 
    If it says `~/.local/bin` is not on your `PATH`, add the `export` line it prints to your shell profile and open a new terminal. Other ways to install are on the [Installation](Installation) page.
