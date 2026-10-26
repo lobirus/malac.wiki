@@ -66,7 +66,9 @@ Clients start the daemon when it is not running, so most of the time you never t
 ```text
 $ malac daemon status
 malac daemon 1.0.0 (pid 68119) since 2026-10-25 18:33
-  url        http://127.0.0.1:7700/?token=8995bbb2…
+  url        http://127.0.0.1:7700/?token=…
+  remote     off (this machine and SSH tunnels only) · 0 paired devices
+  awake      holding · 1 agent running (keep_awake = busy)
   clients    2
   workspaces 2 · 3 tabs loaded
   running    1 agents · 0 jobs · 0 waiting for approval
@@ -74,7 +76,7 @@ malac daemon 1.0.0 (pid 68119) since 2026-10-25 18:33
   log        /Users/you/.malac/daemon.log
 ```
 
-`start`, `run` and `restart` take `--port`, `--host`, `--remote` (listen on every interface; the token is still required) and `--token`.
+`start`, `run` and `restart` take `--port`, `--host`, `--remote` (let paired devices on other machines in; see [Remote access](Remote-access)) and `--token`.
 
 ### When it exits
 
@@ -85,9 +87,26 @@ The daemon exits after `daemon.idle_minutes` (default 120) with no clients, no r
 [daemon]
 idle_minutes = 0
 browse_root = "~/code"   # the web UI's pickers show only what is below this (default: home)
+keep_awake = "busy"      # see below
 ```
 
-The daemon reads `[daemon]`, `[web]`, `[update]` and `[control]` from your user configuration only; each tab loads the full configuration of its own folder. The daemon keeps the environment it was started with, so after changing an API key variable, run `malac daemon restart`, or store the key with `malac provider add --api-key-stdin`.
+The daemon reads `[daemon]`, `[web]`, `[remote]`, `[update]` and `[control]` from your user configuration only; each tab loads the full configuration of its own folder. The daemon keeps the environment it was started with, so after changing an API key variable, run `malac daemon restart`, or store the key with `malac provider add --api-key-stdin`.
+
+### Keeping the machine awake
+
+While agents or jobs run, the daemon keeps the machine from sleeping, and lets it sleep again a minute after the last one ends. Start a long refactor, walk away, and it is still working when you come back.
+
+| `daemon.keep_awake` | |
+|---|---|
+| `"busy"` (default) | Stay awake while agents or jobs run, and for a minute after the last one ends |
+| `"always"` | Stay awake as long as the daemon runs |
+| `"off"` | Never hold the machine awake |
+
+On macOS the daemon runs `caffeinate -i -s -w <daemon pid>`, which prevents idle sleep (and system sleep on power) and ends by itself if the daemon dies. On Linux it uses `systemd-inhibit` when it is installed; logind may refuse it for a session that is not active, and the status says so. Elsewhere it does nothing.
+
+The terminal UI shows an `awake` segment in the status line while the machine is held awake, and **View** has **Keep awake while working**, **Keep awake always** and **Let the machine sleep**. The web UI has the same under **Settings → Remote access**, and `malac daemon status` shows the state and why. Both UIs change the mode until the daemon restarts; `daemon.keep_awake` sets it for every start.
+
+Some things still win: closing a MacBook's lid puts it to sleep unless it runs in clamshell mode (on power, with an external display and a keyboard or mouse), and so do low battery, **Sleep** from the Apple menu and `pmset` schedules. The display still turns off; keep-awake holds the system, not the screen.
 
 ### After an update
 
@@ -100,6 +119,7 @@ Updating malac never touches a running daemon: it keeps the version it started w
 | `malac` (full-screen UI) | The daemon, starting it if needed |
 | `malac --plain`, or `ui.tui = false` | The daemon, starting it if needed; in its own process if the daemon cannot be reached |
 | `malac web`, the web UI, the VS Code extension | The daemon |
+| `malac -C <name>` (full-screen, `--plain`, `-p`, prompts) | The daemon of a [saved connection](Remote-access#saved-connections) on another machine; never started from here |
 | `malac -p`, `malac --json`, piped input, no terminal | Its own process: it never starts the daemon, and the run ends with the command |
 
 So scripts and CI are unaffected by the daemon: see [Plain mode and scripting](Plain-mode-and-scripting).

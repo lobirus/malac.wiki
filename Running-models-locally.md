@@ -100,4 +100,4 @@ small_model = "local/qwen3-coder"   # compaction summaries stay local
 model = "local/qwen3-coder"
 ```
 
-`malac --profile offline` then runs entirely on your machine. Subagents can also be pointed at a local model with the `model` argument of `agent_spawn`, or with `model:` in an [agent type](Writing-agent-types-and-skills).
+`malac --profile offline` then runs entirely on your machine. Subagents can also be pointed at a local model with the `model` argument of `agent_spawn`, or with `model:` in an [agent type](Writing-agent-types-skills-and-commands).

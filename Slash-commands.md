@@ -18,8 +18,11 @@ Type a slash command at the prompt of an interactive session. They work the same
 | `/mcp` | | Connected tool servers and their tool counts |
 | `/memory` | | Saved memories |
 | `/web` | | Show the web UI's address |
+| `/context` | | What this tab loaded: instruction files, docs, index, skills, commands and plugins. Answered without a model call. |
 | `/help` | `/?` | List commands |
 | `/exit` | `/quit`, `/q` | Quit this terminal; agents keep working in the daemon |
+
+Your own commands, your [skills](Writing-agent-types-skills-and-commands#skills) and the commands and skills of your [plugins](Plugins-and-marketplaces) run the same way: `/release-notes 2.0`, `/ponytail-review`, `/release-tools:release-notes 2.0`. See [Your own commands](#your-own-commands).
 
 The full-screen UI adds two:
 
@@ -36,6 +39,19 @@ The full-screen UI adds two:
 - `/cost` prints input, cached and output tokens and the cost: `input 3312 · cached 0 · output 366 · $0.0024`.
 - `/web` prints the daemon's web UI address with its token. Approvals appear in every connected client, and the first answer wins. In a session running in its own process (when the daemon cannot be reached), `/web` starts a web UI for that session instead.
 - `/resume` without an id lists the 10 most recent sessions; `/sessions` lists 20.
+
+## Your own commands
+
+Anything that is not a built-in command runs a custom command, if one has that name:
+
+| Kind | Where it comes from |
+|---|---|
+| Markdown commands, Claude Code's format | `~/.malac/commands/`, `~/.claude/commands/`, `<project>/.claude/commands/`, `<project>/.malac/commands/` |
+| TOML commands, Gemini CLI's format | `~/.gemini/commands/`, `<project>/.gemini/commands/` |
+| Skills | Every skill, as `/<skill name>` |
+| Plugins | `/<plugin>:<command>` and `/<plugin>:<skill>`; the part after `:` alone when no other command has it |
+
+The command's text goes to the agent after what you typed; `$ARGUMENTS` (or `{{args}}` in TOML) is the rest of the line. `/help` and the terminal UI's completion list them, and `/context` shows where each came from. Writing them is covered in [Writing agent types, skills and commands](Writing-agent-types-skills-and-commands#slash-commands).
 
 ## Keys
 

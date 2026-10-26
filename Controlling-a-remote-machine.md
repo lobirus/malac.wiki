@@ -6,6 +6,10 @@
 
 This is how malac tests GUIs and websites on other machines: a Mac mini in a rack, a Linux desktop VM, a test laptop on the office network.
 
+> [!TIP]
+> **Looking for the other way around?**
+> This guide keeps the agents on your machine and moves only the desktop. To run the agents themselves on a server and drive them from your laptop or phone, see [Remote access](Remote-access).
+
 ## What runs where
 
 | Runs on your machine | Runs on the remote machine |

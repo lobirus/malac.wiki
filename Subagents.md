@@ -21,7 +21,7 @@ You don't call subagents directly; you ask for work, and the agent decides when 
 |---|---|
 | `task` | The complete brief: goal, context, files, what done looks like. The subagent cannot see the parent's conversation. |
 | `label` | A short name shown in the UI, such as `tests` |
-| `agent` | An [agent type](Writing-agent-types-and-skills), such as `reviewer` |
+| `agent` | An [agent type](Writing-agent-types-skills-and-commands), such as `reviewer` |
 | `model` | A different model for this subagent, as `provider/model` |
 | `read_only` | Only allow tools that cannot change anything |
 | `background` | Return immediately; collect the report later with `agent_wait` |
@@ -93,6 +93,6 @@ Ctrl+C (or **Stop** in the web UI) cancels the current turn and every subagent i
 - Delegation pays off for work that is self-contained and parallel: reviewing several modules, researching several options, running a slow test suite while editing elsewhere.
 - Keep briefs complete. The subagent sees nothing of the parent conversation.
 - Use `read_only` for research and review, and describe your models so the agent picks a cheaper one for mechanical work.
-- Define reusable roles as [agent types](Writing-agent-types-and-skills).
+- Define reusable roles as [agent types](Writing-agent-types-skills-and-commands).
 
 The tutorial [Delegating to subagents](Tutorial-2-Delegating-to-subagents) shows a full run.

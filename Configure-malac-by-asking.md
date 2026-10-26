@@ -1,6 +1,6 @@
 # Configure malac by asking
 
-*malac can inspect and change its own configuration, store API keys and install updates when you ask.*
+*malac can inspect and change its own configuration, store API keys, manage plugins and install updates when you ask.*
 
 You don't have to edit TOML to configure malac. Ask it:
 
@@ -8,7 +8,8 @@ You don't have to edit TOML to configure malac. Ask it:
 - "add OpenRouter as a provider with my key"
 - "allow cargo commands without asking"
 - "set the context window of lora/default to 128k"
-- "turn on the web UI for every session"
+- "add the lobirus marketplace and install release-tools"
+- "keep the machine awake while the daemon runs"
 - "is there a newer version? install it"
 
 The agent has two tools for its own configuration.
@@ -23,6 +24,8 @@ A Safe tool, so it never asks.
 | `show: "reference"` | The full [configuration reference](Configuration) |
 | `show: "models"` | The models each provider offers |
 | `show: "status"` | Version, available updates, tool servers and live agents |
+| `show: "context"` | What this tab loaded: instruction files, docs, index, skills, commands, plugins; the same as [`/context`](Project-context#see-what-was-loaded) |
+| `show: "plugins"` | Installed and built-in plugins, and the marketplaces |
 | `use_model: "provider/model"` | Switches this session to that model from the next message |
 
 ## `malac_configure`: change
@@ -36,8 +39,12 @@ An Execute tool, so it asks for approval unless you are in autopilot.
 | `set_api_key` | Store a provider's key in `~/.malac/credentials.toml` (mode 0600) |
 | `remove_api_key` | Remove a stored key |
 | `install_update` | Install the latest release |
+| `marketplace_add`, `marketplace_remove`, `marketplace_update` | Manage [plugin marketplaces](Plugins-and-marketplaces) (`source` for adding) |
+| `plugin_install`, `plugin_enable`, `plugin_disable`, `plugin_uninstall`, `plugin_update` | Manage plugins (`plugin` names one), for you or with `file: "project"` for the team |
 
-`set` and `unset` edit the user config by default, or the project config with `file: "project"`. Edits keep the comments and layout of your file, and the result is validated before it is saved, so a bad value is rejected instead of breaking your config. Saved settings apply to tabs that load afterwards; a tab that is already loaded keeps its settings until it reloads (the web UI's **Apply** reloads idle tabs, and `malac daemon restart` reloads everything). Settings the daemon itself reads (`[daemon]`, `[web]`, `[update]`, `[control]`) apply when it restarts.
+`set` and `unset` edit the user config by default, or the project config with `file: "project"`. Edits keep the comments and layout of your file, and the result is validated before it is saved, so a bad value is rejected instead of breaking your config. Saved settings apply to tabs that load afterwards; a tab that is already loaded keeps its settings until it reloads (the web UI's **Apply** reloads idle tabs, and `malac daemon restart` reloads everything). Settings the daemon itself reads (`[daemon]`, `[web]`, `[remote]`, `[update]`, `[control]`) apply when it restarts.
+
+Enabling a plugin that runs code (hooks, MCP servers or scripts) asks you even in autopilot.
 
 The permission prompt shows exactly what will change, for example:
 

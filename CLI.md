@@ -38,6 +38,7 @@ For the interactive interfaces, which are daemon clients. See [Workspaces, tabs 
 | `--name <name>` | Name the new tab, or with `-n` the new workspace |
 | `-c, --continue` | Continue the most recent session in this folder, in its tab |
 | `-r, --resume <id>` | Resume a session by id, in the tab that holds it or a tab for its folder |
+| `-C, --connect <name>` | Use the daemon of a saved connection on another machine instead of this one's; `local` is this machine. Works for the full-screen UI, `--plain`, `-p` and `malac <prompt>`. See [Remote access](Remote-access#saved-connections). |
 
 ### Run options
 
@@ -71,6 +72,11 @@ Piped stdin is added to the prompt and runs in this process. See [Plain mode and
 | `malac config` | Show configuration paths and the resolved configuration |
 | `malac memory` | List, search or reindex long-term memory |
 | `malac mcp` | Show connected MCP servers and their tools |
+| `malac plugin` | Manage plugins and the marketplaces they come from |
+| `malac index` | Build or update the project index, `.malac/index.md` |
+| `malac context` | Show what a session here reads: instruction files, docs, index, skills, commands and plugins |
+| `malac remote` | Pair devices with this daemon, and save connections to daemons elsewhere |
+| `malac tunnel` | Give the daemon a public address through cloudflared, ngrok or Tailscale |
 | `malac update` | Update malac to the latest release |
 | `malac control` | Run the computer and browser control service (`malac-control`) |
 
@@ -86,11 +92,11 @@ malac web [--open] [--json-ready] [--port <port>] [--host <addr>] [--remote] [--
 | `--json-ready` | Print one JSON line with the URL and token, then stay attached until stopped (for editor integrations) |
 | `--cwd <dir>` | Add a tab for this folder to the current workspace, or activate the one that exists |
 | `--port <port>` | Port, if this starts the daemon (default `web.port`, `7700`, or any free port if taken); `0` picks one |
-| `--host <addr>` | Bind address, if this starts the daemon (default `web.host`, or `0.0.0.0` with `--remote`) |
-| `--remote` | Accept connections from other machines, if this starts the daemon. The token is still required. |
+| `--host <addr>` | Bind address, if this starts the daemon (default `web.host`, else `127.0.0.1`, or `0.0.0.0` with `--remote`) |
+| `--remote` | Allow paired devices on other machines, directly or through a tunnel, if this starts the daemon. See [Remote access](Remote-access). |
 | `--token <token>` | Use this token instead of the saved one, if this starts the daemon. Env: `MALAC_WEB_TOKEN`. |
 
-When the daemon already runs, it keeps its own address and token; `malac daemon restart --remote` opens it to other machines. See [Web UI](Web-UI).
+When the daemon already runs, it keeps its own address and token; `malac daemon restart --remote` opens it to paired devices. See [Web UI](Web-UI).
 
 ### `malac daemon`
 
@@ -102,7 +108,7 @@ malac daemon [run|start|stop|status|restart]
 |---|---|
 | `start` (default) | Start in the background unless one is running; output goes to `~/.malac/daemon.log` |
 | `run` | Run in the foreground |
-| `status [--json]` | Whether it runs, its version, address, clients, workspaces, running agents and jobs, and when it exits. Exits with status 1 when it is not running. |
+| `status [--json]` | Whether it runs, its version, address, remote access, tunnel, keep-awake, clients, workspaces, running agents and jobs, and when it exits. Exits with status 1 when it is not running. |
 | `stop [--force]` | Stop it. Refused while agents or jobs run, unless `--force`. |
 | `restart [--force]` | Stop and start again, for example to use an updated malac. Same `--force` rule. |
 
@@ -186,6 +192,81 @@ See [Memory](Memory).
 ### `malac mcp`
 
 Connects to every configured MCP server and prints each one's status and tool count, then the MCP tool names. See [MCP servers](MCP-servers).
+
+### `malac plugin`
+
+```text
+malac plugin marketplace add <source> [--project]
+malac plugin marketplace list [--json] | update [name] | remove <name> [--project]
+malac plugin install [<plugin>[@marketplace] | <source>] [--project] [-y, --yes] [--no-enable]
+malac plugin enable <plugin> [--project] [-y, --yes]
+malac plugin disable <plugin> [--project]
+malac plugin uninstall <plugin> | update [plugin] | list [--json] | show <plugin>
+```
+
+| Subcommand | Meaning |
+|---|---|
+| `marketplace add <source>` | Fetch a marketplace (a folder, `owner/repo` on GitHub, a git URL, or the URL of a `marketplace.json`; `#ref` pins a branch or tag) and record it |
+| `marketplace list` | Marketplaces and their plugins |
+| `marketplace update [name]` | Fetch the latest catalogs |
+| `marketplace remove <name>` | Forget a marketplace; its plugins stay installed |
+| `install [plugin]` | Install and enable a plugin. Without a name, install what the project's `.malac/plugins.toml` enables. |
+| `enable <plugin>` | Turn a plugin on, after showing what it runs |
+| `disable <plugin>` | Turn it off, built-in plugins included |
+| `uninstall <plugin>` | Remove the files and your entry |
+| `update [plugin]` | Fetch and reinstall all plugins, or one |
+| `list` | Installed, built-in and project plugins |
+| `show <plugin>` | Its contents, path, approvals and warnings |
+
+| Option | Meaning |
+|---|---|
+| `--project` | Write the project's `.malac/plugins.toml` instead of yours |
+| `-y, --yes` | Approve hooks, MCP servers and scripts without asking |
+| `--no-enable` | Install without enabling |
+
+See [Plugins and marketplaces](Plugins-and-marketplaces).
+
+### `malac index`
+
+```text
+malac index [--rebuild] [--print] [--cwd <dir>]
+```
+
+Builds or updates the [project index](Project-context#the-project-index), `.malac/index.md`, reading only changed files. `--rebuild` starts from scratch, `--print` prints the index afterwards.
+
+### `malac context`
+
+```text
+malac context [--json] [--cwd <dir>]
+```
+
+Prints what a session in this folder reads: where it sits in its repository, the instruction files loaded and skipped, the docs map, the index, `.malac/MALAC.md`, skills, slash commands, agent types, plugins and warnings. The same report as `/context`. See [Project context](Project-context#see-what-was-loaded).
+
+### `malac remote`
+
+```text
+malac remote [status | pair | devices | revoke <id> | add <name> <url> | list | remove <name>]
+```
+
+| Subcommand | Meaning |
+|---|---|
+| `status [--json]` (default) | Whether other devices may connect to this machine's daemon, from where, and how |
+| `pair [--json]` | Show a one-time pairing code with a QR code; valid ten minutes, for one device |
+| `devices [--json]` | The devices paired with this machine's daemon |
+| `revoke <id>` | Revoke a device; its token stops working and its connections close |
+| `add <name> <url>` | Save a connection to a daemon on another machine. `--pair <code>` pairs with a code from `malac remote pair` there, `--token <token>` saves a token you already have, and `--device-name <name>` sets what that daemon calls this machine (default: its host name). With an existing name and neither, only the address changes. The URL may be a whole pairing link. |
+| `list [--json]` | Saved connections, and whether each answers |
+| `remove <name>` | Forget a saved connection, revoking its token when the daemon answers |
+
+See [Remote access](Remote-access).
+
+### `malac tunnel`
+
+```text
+malac tunnel [cloudflare | ngrok | tailscale | tailscale-funnel | status | stop] [--json]
+```
+
+Asks the daemon to run a tunnel tool as its child and prints the public address. `tailscale` reaches your tailnet only, `tailscale-funnel` is public. `status` shows the running tunnel and `stop` stops it. Without an argument: the running tunnel's status, else `remote.tunnel`, else `cloudflare`. Tunnels need remote access; if the daemon is not running, this starts it for tunnels only. See [Tunnels](Remote-access#tunnels).
 
 ### `malac update`
 

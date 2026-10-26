@@ -14,7 +14,7 @@ malac is configured with TOML. Files are merged in this order; later sources win
 
 > [!WARNING]
 > **Project files are restricted**
-> A project file cannot set `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web`, `update`, `daemon` or `profiles`: cloning a repository should never be enough to run commands, widen permissions or send your credentials elsewhere. malac ignores those keys with a warning. Set `trust_project_config = true` in your user config to lift this.
+> A project file cannot set `mode`, `providers`, `mcp`, `control`, `permissions`, `memory`, `web`, `update`, `daemon`, `remote` or `profiles`: cloning a repository should never be enough to run commands, widen permissions or send your credentials elsewhere. malac ignores those keys with a warning. Set `trust_project_config = true` in your user config to lift this.
 
 A complete example lives in the repository at [`examples/config.toml`](https://github.com/lobirus/malac/blob/main/examples/config.toml). You can also change any key by [asking malac](Configure-malac-by-asking) or in the [web UI](Web-UI).
 
@@ -116,13 +116,14 @@ Not allowed in project files.
 | `command` | string | none | Program to start for a stdio server |
 | `args` | array of strings | `[]` | Its arguments |
 | `env` | table | `{}` | Extra environment variables |
+| `cwd` | string | malac's | Working directory of a command server |
 | `url` | string | none | `http(s)://` for streamable HTTP, `ws(s)://` for WebSocket |
 | `headers` | table | `{}` | Extra HTTP headers |
 | `token_env` | string | none | Variable whose value is sent as a bearer token |
 | `enabled` | bool | `true` | Connect to this server |
 | `prefix` | bool | `true` | Expose tools as `<name>__<tool>` |
 
-`${VAR}` is expanded in `command`, `args`, `env` and `headers`. See [MCP servers](MCP-servers).
+`${VAR}` is expanded in `command`, `args`, `env` and `headers`. Enabled [plugins](Plugins-and-marketplaces) add their servers here as `<plugin>` or `<plugin>-<server>`; a server you configure under the same name wins. See [MCP servers](MCP-servers).
 
 ## `[control]`
 
@@ -176,6 +177,28 @@ See [Memory](Memory) and [Vector memory with Milvus](Vector-memory-with-Milvus).
 
 See [Subagents](Subagents).
 
+## `[context]`
+
+What a session knows about its project before the first prompt. See [Project context](Project-context).
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `instruction_files` | array of strings | `[]` | More instruction files, after the standard ones: relative to the project root, or absolute or `~/…` in the user config. A project config may name only files inside the project. |
+| `max_instruction_chars` | integer | `40000` | Characters of instruction files in the system prompt, all together |
+| `docs` | bool | `true` | List the project's Markdown docs (path, title, first sentence) in the prompt |
+| `index` | bool | `true` | Keep `.malac/index.md`, the project index, in a repository |
+| `index_max_files` | integer | `5000` | Files whose symbols the index lists |
+| `knowledge` | bool | `true` | Include `.malac/MALAC.md`, the project knowledge malac keeps |
+
+## `[plugins]`
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `enabled` | bool | `true` | Load installed and enabled plugins |
+| `defaults` | bool | `true` | Enable the plugins that ship with malac: [ponytail](https://github.com/DietrichGebert/ponytail), as `ponytail@malac` |
+
+Marketplaces and enabled plugins are not set here but in `~/.malac/plugins/plugins.toml` and `<project>/.malac/plugins.toml`. See [Plugins and marketplaces](Plugins-and-marketplaces#scopes).
+
 ## `[ui]`
 
 | Key | Type | Default | Meaning |
@@ -191,8 +214,8 @@ Read by the daemon, which serves the web UI and its API, when it starts.
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `remote` | bool | `false` | Listen on all interfaces instead of `web.host`. The token is still required. |
-| `host` | string | `"127.0.0.1"` | Bind address when not remote |
+| `remote` | bool | `false` | Remote access: paired devices on other machines and through tunnels may connect (same as `--remote`). Off, only local requests get in. |
+| `host` | string | `"127.0.0.1"`, or `"0.0.0.0"` with `remote` | Bind address. `127.0.0.1` with `remote = true` allows tunnels and SSH but keeps the daemon off the network. |
 | `port` | integer | `7700` | Port of the daemon and its web UI; any free port when it is taken |
 
 ## `[daemon]`
@@ -203,8 +226,27 @@ Not allowed in project files. Read when the daemon starts.
 |---|---|---|---|
 | `idle_minutes` | integer | `120` | Exit after this long with no clients, running agents or jobs, or pending approvals; `0` never exits |
 | `browse_root` | path | home directory | The web UI's folder and file pickers list only what is below this (`~/` allowed) |
+| `keep_awake` | string | `"busy"` | Keep the machine from sleeping: `"busy"` while agents or jobs run (released a minute after), `"always"` while the daemon runs, `"off"`. See [Keeping the machine awake](Workspaces-tabs-and-the-daemon#keeping-the-machine-awake). |
 
-The daemon reads `[daemon]`, `[web]`, `[update]` and `[control]` from the user config only; each tab loads the full configuration for its own folder. See [Workspaces, tabs and the daemon](Workspaces-tabs-and-the-daemon).
+The daemon reads `[daemon]`, `[web]`, `[remote]`, `[update]` and `[control]` from the user config only; each tab loads the full configuration for its own folder. See [Workspaces, tabs and the daemon](Workspaces-tabs-and-the-daemon).
+
+## `[remote]`
+
+Not allowed in project files. How other devices reach the daemon when `web.remote` allows them. See [Remote access](Remote-access).
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `tunnel` | string | none | Start this tunnel with the daemon and stop it with it: `"cloudflare"`, `"ngrok"`, `"tailscale"` (your tailnet) or `"tailscale-funnel"` (public) |
+| `public_url` | string | none | An address in front of the daemon, such as a reverse proxy with TLS (`https://malac.example.com`); offered first in pairing links after a running tunnel |
+
+```toml
+[web]
+remote = true
+host = "127.0.0.1"   # tunnels and SSH only
+
+[remote]
+tunnel = "cloudflare"
+```
 
 ## `[update]`
 
@@ -224,10 +266,15 @@ See [Updating](Updating).
 | `~/.malac/credentials.toml` | Stored API keys, mode 0600 |
 | `~/.malac/control.toml` | Control service settings and browser profiles |
 | `~/.malac/sessions/*.jsonl` | Session transcripts |
-| `~/.malac/memory/*.md`, `<project>/.malac/memory/*.md` | Memories |
-| `~/.malac/agents/*.md`, `<project>/.malac/agents/*.md` | [Agent types](Writing-agent-types-and-skills) |
-| `~/.malac/skills/<name>/SKILL.md`, `~/.claude/skills/<name>/SKILL.md`, and the same under `<project>/.malac/` and `<project>/.claude/` | [Skills](Writing-agent-types-and-skills#skills) |
-| `AGENTS.md`, `MALAC.md` or `CLAUDE.md` | Instructions, read from `~/.malac/` and every directory from the project root down to the working directory (the first of the three found in each) |
+| `~/.malac/memory/*.md`, `<project>/.malac/memory/*.md` | [Memories](Memory) |
+| `<project>/.malac/MALAC.md` | [Project knowledge](Project-context#project-knowledge), listed from the project memories; commit it |
+| `<project>/.malac/index.md`, `index.cache.json` | The [project index](Project-context#the-project-index); regenerable, kept out of git by `.malac/.gitignore` |
+| `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, … | [Instruction files](Project-context#instruction-files), read from `~/.malac/` and every directory from the repository root down to the working directory |
+| `~/.malac/agents/*.md`, `<project>/.malac/agents/*.md` | [Agent types](Writing-agent-types-skills-and-commands) |
+| `…/skills/<name>/SKILL.md` under `~/.malac/`, `~/.claude/`, `~/.agents/` and the same in the project | [Skills](Writing-agent-types-skills-and-commands#skills) |
+| `…/commands/*.md` under `~/.malac/`, `~/.claude/` and the project; `…/commands/*.toml` under `~/.gemini/` and the project | [Slash commands](Writing-agent-types-skills-and-commands#slash-commands) |
+| `~/.malac/plugins/`, `<project>/.malac/plugins.toml` | [Plugins](Plugins-and-marketplaces): your marketplaces, installed plugins and approvals; the team's plugins |
+| `~/.malac/devices.json`, `~/.malac/connections.json` | Devices paired with this daemon, and saved connections to daemons elsewhere ([Remote access](Remote-access#files)) |
 | `~/.malac/history.txt` | Prompt history, shared by the terminal UI and the line mode |
 | `~/.malac/malac.log` | Log output while the full-screen terminal UI is open |
 | `~/.malac/update.json` | Cached update check |

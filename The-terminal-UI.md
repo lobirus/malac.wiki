@@ -30,7 +30,7 @@ While the full-screen UI owns the terminal, log output goes to `~/.malac/malac.l
 ## Layout
 
 ```text wrap=false
- Session  Model  Mode  Agents  View  Web  Help │ 1 api *  2 web ✓ ×           default
+ Session  Model  Mode  Agents  View  Connection  Help │ 1 api *  2 web ✓ ×    default
 
  main · review                                            │ Agents
  › fix the failing parser tests                           │ * main
@@ -50,13 +50,13 @@ A sketch, not a screenshot (`*` stands for the animated spinner, `▌` for the a
 
 ### Header
 
-The menu bar comes first, then the workspace's tabs, then the workspace's name on the right (click it to switch workspaces).
+The menu bar comes first, then the workspace's tabs, then the workspace's name on the right (click it to switch workspaces). On another machine's daemon, the name includes the connection's: `devbox › default`.
 
 Each tab shows its number, its name and a mark: a spinner while it works, `?` while it waits for your approval, `✓` when its last turn finished and `✗` when it failed. When more than one tab is open, the active one has a `×` that closes it. If the tabs do not fit, `‹` and `›` show that there are more around the active one.
 
 ### Menu bar
 
-<kbd>F9</kbd>, <kbd>Ctrl</kbd>+<kbd>O</kbd> or <kbd>Alt</kbd>+<kbd>M</kbd> highlights the menu bar; the underlined letter opens a menu (**S**ession, **M**odel, M**o**de, **A**gents, **V**iew, **W**eb, **H**elp). <kbd>←</kbd> and <kbd>→</kbd> move between menus, <kbd>↑</kbd> and <kbd>↓</kbd> between items, <kbd>Enter</kbd> or the item's underlined letter chooses, and <kbd>Esc</kbd>, <kbd>F9</kbd> or <kbd>F10</kbd> closes. With the mouse, click a title; once a menu is open, moving over the other titles opens them.
+<kbd>F9</kbd>, <kbd>Ctrl</kbd>+<kbd>O</kbd> or <kbd>Alt</kbd>+<kbd>M</kbd> highlights the menu bar; the underlined letter opens a menu (**S**ession, **M**odel, M**o**de, **A**gents, **V**iew, **C**onnection, **H**elp). <kbd>←</kbd> and <kbd>→</kbd> move between menus, <kbd>↑</kbd> and <kbd>↓</kbd> between items, <kbd>Enter</kbd> or the item's underlined letter chooses, and <kbd>Esc</kbd>, <kbd>F9</kbd> or <kbd>F10</kbd> closes. With the mouse, click a title; once a menu is open, moving over the other titles opens them.
 
 | Menu | Items |
 |---|---|
@@ -64,11 +64,11 @@ Each tab shows its number, its name and a mark: a spinner while it works, `?` wh
 | Model | All models… (<kbd>F4</kbd>), then up to 12 configured models, the current one checked |
 | Mode | Ask, Edits, Autopilot (the current one checked), Cycle (<kbd>F5</kbd>), for this tab |
 | Agents | Agent list…, Agent map… (<kbd>F3</kbd> opens the one used last), New agent in this tab (<kbd>Ctrl</kbd>+<kbd>N</kbd>), Next agent (<kbd>Alt</kbd>+<kbd>↓</kbd>), Close this agent, Back to parent (<kbd>Esc</kbd>), Stop (<kbd>F8</kbd>), then the tab's agents and subagents |
-| View | Sidebar (<kbd>Ctrl</kbd>+<kbd>G</kbd>), Mouse (<kbd>Ctrl</kbd>+<kbd>S</kbd>), Thinking; Jobs… (`/jobs`), Usage and cost, MCP servers, Memories; the control service's state and **Request macOS permissions** |
-| Web | Show the address, Copy URL, then the address |
+| View | Sidebar (<kbd>Ctrl</kbd>+<kbd>G</kbd>), Mouse (<kbd>Ctrl</kbd>+<kbd>S</kbd>), Thinking; Jobs… (`/jobs`), Usage and cost, MCP servers, Memories; Keep awake while working, Keep awake always, Let the machine sleep, with the current state; the control service's state and **Request macOS permissions** |
+| Connection | This computer, then every saved connection (the current one checked); Remote access…, Pair a device…, Show the web UI address, Copy the web UI address |
 | Help | Keys and commands (<kbd>F1</kbd>), Check for updates, Install update, Restart the daemon (when idle), Reconnect (<kbd>Ctrl</kbd>+<kbd>R</kbd>, while disconnected), the versions of this malac and the daemon |
 
-**Thinking** expands or collapses model reasoning everywhere. **Close this agent** removes an idle agent from the tab; its transcript stays saved.
+**Thinking** expands or collapses model reasoning everywhere. The keep-awake items set [keep-awake](Workspaces-tabs-and-the-daemon#keeping-the-machine-awake) until the daemon restarts. The **Connection** menu switches the whole interface to another machine's daemon and opens its Remote access dialog; see [Remote access](Remote-access#in-the-terminal-ui). **Close this agent** removes an idle agent from the tab; its transcript stays saved.
 
 The **View** menu's control line reads, for example, `screen granted · accessibility missing`, or says that the control service is not connected. **Request macOS permissions** asks the daemon's control service to show the system prompts and opens System Settings at what is missing; see [Computer and browser control](Computer-and-browser-control#macos-permissions).
 
@@ -144,6 +144,7 @@ The left side shows the working folder, or while the agent works, what it is doi
 
 | Segment | Shows | Click |
 |---|---|---|
+| Connection | `@devbox`, on another machine's daemon | Connection menu |
 | Model | The model, as `provider/model` | Model picker |
 | Mode | `ask`, `edits` or `autopilot` (highlighted) in this tab | Cycle the mode |
 | Context | `ctx ▰▰▱▱▱ 41%`: the share of the model's context window in use | |
@@ -152,7 +153,8 @@ The left side shows the working folder, or while the agent works, what it is doi
 | Jobs | Running background [jobs](Jobs) | Jobs view |
 | Approvals | `? 2 waiting` when permission requests are pending | Show them |
 | Web | `web` or `web remote` | Copy the URL |
-| Update | `update 1.0.1`, or `restart for 1.0.1` once installed | Update dialog |
+| Awake | `awake`, while the daemon keeps the machine awake | View menu |
+| Update | `update 1.1.1`, or `restart for 1.1.1` once installed | Update dialog |
 | Daemon | `daemon 0.1.2 running; restart it when idle`, when the daemon runs another version than this terminal | Restart the daemon |
 | Control | `control needs permissions` or `control unavailable` | Request macOS permissions |
 | Git branch | The folder's branch | |

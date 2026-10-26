@@ -91,7 +91,7 @@ You need malac from [tutorial 1](Tutorial-1-Your-first-task) and the shop projec
    ```
 
    ```text
-   ● read /Users/you/.malac/skills/release-notes/SKILL.md
+   ● skill release-notes
    ● bash git describe --tags --abbrev=0
      ⎿ fatal: No names found, cannot describe anything.
    ● bash git log --oneline
@@ -100,7 +100,7 @@ You need malac from [tutorial 1](Tutorial-1-Your-first-task) and the shop projec
    …
    ```
 
-   The skill's name and description are in the system prompt; the agent read the file because the task matched. Skills in `~/.claude/skills/` and the project's `.claude/skills/` are picked up too.
+   The skill's name and description are in the system prompt; the agent loaded it with the `skill` tool because the task matched. `/release-notes` runs it directly. Skills in `~/.claude/skills/`, `.agents/skills/` and the project's `.claude/skills/` are picked up too, and a skill can ship scripts next to its `SKILL.md`; see [Skills](Writing-agent-types-skills-and-commands#skills).
 
 
 ## Standing instructions
@@ -114,7 +114,7 @@ cat > AGENTS.md <<'EOF'
 EOF
 ```
 
-malac reads it (or `MALAC.md`, or `CLAUDE.md`) at the start of every session in this repository. A file in `~/.malac/AGENTS.md` applies to every project.
+malac reads it at the start of every session in this repository, along with the instruction files other agents use (`CLAUDE.md`, `GEMINI.md`, Cursor and Copilot rules, …). A file in `~/.malac/AGENTS.md` applies to every project. `/context` shows what was loaded; see [Project context](Project-context).
 
 ## MCP servers
 
@@ -209,9 +209,9 @@ To skip the prompt for safe changes, pre-approve them with a rule on `action:key
 
 ## What you learned
 
-- [Agent types](Writing-agent-types-and-skills) are Markdown files with a role, tools and an optional model; the agent delegates to them by name.
-- [Skills](Writing-agent-types-and-skills#skills) are instructions the agent reads when a task matches; `AGENTS.md` holds rules for every task.
+- [Agent types](Writing-agent-types-skills-and-commands) are Markdown files with a role, tools and an optional model; the agent delegates to them by name.
+- [Skills](Writing-agent-types-skills-and-commands#skills) are instructions the agent reads when a task matches; `AGENTS.md` holds rules for every task.
 - [MCP servers](MCP-servers) add tools under a `<server>__` prefix and follow the same permission rules.
 - malac can inspect and change its own configuration, and asks before it writes.
 
-That's the end of the tutorials. The [reference](CLI) has every flag, command and setting.
+Next, [tutorial 7](Tutorial-7-Running-malac-on-a-server) moves the agents to a server. To share agent types, skills and commands with a team, bundle them as a [plugin](Plugins-and-marketplaces). The [reference](CLI) has every flag, command and setting.

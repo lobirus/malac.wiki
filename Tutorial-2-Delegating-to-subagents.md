@@ -84,7 +84,7 @@ You need malac with a working provider, from [tutorial 1](Tutorial-1-Your-first-
    malac --name shop
    ```
 
-   The terminal UI opens in a new tab named `shop` for this folder. The daemon behind it always serves the web UI: the welcome screen lists its address next to `web`, with its token; click it (or the `web` segment in the status line) to copy it, and open it in your browser. **Web → Show the address** shows it too, and `malac web --open` in another terminal opens it directly.
+   The terminal UI opens in a new tab named `shop` for this folder. The daemon behind it always serves the web UI: the welcome screen lists its address next to `web`, with its token; click it (or the `web` segment in the status line) to copy it, and open it in your browser. **Connection → Show the web UI address** shows it too, and `malac web --open` in another terminal opens it directly.
 
 2. **Ask for parallel work.** Be explicit about the split; it helps the agent write complete briefs:
 
@@ -186,6 +186,6 @@ The two `agent_spawn` calls came in one response, so the subagents ran at the sa
 - Subagents run up to `agents.max_concurrent` at a time (default 4) and can nest `agents.max_depth` levels deep (default 2).
 - Give mechanical work a cheaper model: "use lora/fast for the refactor subagent".
 - Ctrl+C cancels the turn and every subagent it started.
-- Make recurring roles reusable as [agent types](Writing-agent-types-and-skills); [tutorial 6](Tutorial-6-Customizing-malac) builds one.
+- Make recurring roles reusable as [agent types](Writing-agent-types-skills-and-commands); [tutorial 6](Tutorial-6-Customizing-malac) builds one.
 
 Next: [Automating a browser](Tutorial-3-Automating-a-browser).

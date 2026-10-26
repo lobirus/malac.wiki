@@ -15,7 +15,9 @@ malac web --open     # and open it in your default browser
 malac web UI: http://127.0.0.1:7700/?token=8995bbb2…
 ```
 
-The address includes a token, which the daemon keeps in `~/.malac/daemon.token` across restarts, so an open page reconnects by itself after `malac daemon restart`. Delete that file to get a new token. In the terminal UI, **Web → Show the address** shows the same URL and the `web` segment of the status line copies it.
+The address includes a token, which the daemon keeps in `~/.malac/daemon.token` across restarts, so an open page reconnects by itself after `malac daemon restart`. Delete that file to get a new token. In the terminal UI, **Connection → Show the web UI address** shows the same URL and the `web` segment of the status line copies it.
+
+That address, with the master token, works only on the daemon's machine. Other computers, browsers and phones [pair](Remote-access#pairing) for a token of their own: opened at the daemon's address without a token, the web UI shows a pairing form.
 
 `malac web --cwd <folder>` also adds a tab for that folder to the current workspace (or activates the one that exists), which is what the [VS Code extension](VS-Code) uses.
 
@@ -31,14 +33,15 @@ The address includes a token, which the daemon keeps in `~/.malac/daemon.token` 
 - **Model and mode.** Pick the model for a new agent or the next turn, and cycle the tab's permission mode (<kbd>M</kbd>).
 - **Stop.** Cancel the current turn and its subagents.
 - **Tools and services.** The home page lists the control service, with its state (for example "Connected, 28 tools", or which macOS permission is missing), and your MCP servers.
-- **Settings.** General, Providers (including API keys), Models, Permissions, MCP servers, Control service (browser profiles, `control.toml`), Memory, Agents, Profiles, Interface (including the daemon's idle timeout and browse root), Advanced (the raw TOML files) and About.
+- **Settings.** General, Providers (including API keys), Models, Permissions, MCP servers, Control service (browser profiles, `control.toml`), Memory, Agents, Profiles, Interface (including the daemon's idle timeout and browse root), Remote access, Advanced (the raw TOML files) and About.
+- **Remote access.** Whether other devices may connect, the bind address, port and public address, the tunnel to start with the daemon, pairing codes with a QR code, the paired devices with **Revoke**, [keep-awake](Workspaces-tabs-and-the-daemon#keeping-the-machine-awake), and how to connect. See [Remote access](Remote-access#in-a-browser).
 - **About.** The malac version, updates, and the daemon serving the page: its version, process, start time, clients, and a button to stop it.
 
 The UI follows your system's light or dark setting and has a theme switch (<kbd>D</kbd>). Press <kbd>?</kbd> for every keyboard shortcut.
 
 ### Applying settings
 
-Settings are saved to the configuration files. **Apply** reloads the tabs that are idle, so their next agent uses the new settings; tabs with running agents pick them up the next time they load. Settings the daemon itself reads (`[daemon]`, `[web]`, `[update]`, `[control]`) apply the next time it starts.
+Settings are saved to the configuration files. **Apply** reloads the tabs that are idle, so their next agent uses the new settings; tabs with running agents pick them up the next time they load. Settings the daemon itself reads (`[daemon]`, `[web]`, `[remote]`, `[update]`, `[control]`) apply the next time it starts.
 
 ## Options of `malac web`
 
@@ -49,19 +52,19 @@ Settings are saved to the configuration files. **Apply** reloads the tabs that a
 | `--cwd <folder>` | Add or activate a tab for this folder |
 | `--port`, `--host`, `--remote`, `--token` | How the daemon listens, when this command starts it |
 
-The tab options `-m`, `--profile`, `--mode`, `-y` and `--no-control` apply to the tab that `--cwd` opens. When the daemon already runs, it keeps its address, token and interfaces; `malac daemon restart --remote` restarts it listening on every interface.
+The tab options `-m`, `--profile`, `--mode`, `-y` and `--no-control` apply to the tab that `--cwd` opens. When the daemon already runs, it keeps its address, token and interfaces; `malac daemon restart --remote` restarts it with remote access on.
 
 ## Security
 
-- **Token.** Every API request and the event stream need the token, as a bearer token or a `token` query parameter. The printed URL includes it.
-- **Local by default.** The daemon binds to `127.0.0.1`. Requests from this machine must name a loopback host (`localhost`, `127.0.0.1` or `[::1]`), which blocks DNS rebinding attacks.
-- **Remote is plain HTTP.** `web.remote = true` (or `malac daemon start --remote`) listens on every interface and prints a LAN URL too. The token is still required, but traffic is not encrypted, and anyone with the URL can control malac. On untrusted networks, use an SSH tunnel or a reverse proxy with TLS instead:
+- **Tokens.** Every API request and the event stream need a token. The master token in the printed URL works only on this machine; paired devices use their own, which you can revoke.
+- **Local by default.** The daemon binds to `127.0.0.1` and refuses every request that is not local: from another machine, through a proxy or a tunnel, or from a page that rebinds its name to this machine (DNS rebinding).
+- **Remote access is opt-in and plain HTTP.** `web.remote = true` (or `malac daemon start --remote`) lets paired devices in. Traffic is not encrypted, so on networks you don't trust, use an SSH tunnel, Tailscale or a reverse proxy with TLS:
 
 ```bash
 ssh -L 7700:127.0.0.1:7700 devbox     # then open the printed URL locally
 ```
 
-A project's `.malac/config.toml` cannot set `[web]` or `[daemon]`.
+A project's `.malac/config.toml` cannot set `[web]`, `[daemon]` or `[remote]`. See [Remote access](Remote-access#security) for the whole model.
 
 ## Developing the UI
 

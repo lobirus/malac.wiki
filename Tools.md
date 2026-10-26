@@ -27,6 +27,8 @@ Every agent gets the built-in tools below, plus the tools of connected [MCP serv
 | `grep` | Safe | Search file contents | none |
 | `web_fetch` | Execute | Fetch a URL | host |
 | `todo` | Safe | Keep a task list for the current request | none |
+| `project_index` | Safe | Read or search the project index, or add a note to it | none |
+| `skill` | Safe | Load a skill's instructions and files | none |
 | `memory_save` | Safe | Save a memory | none |
 | `memory_search` | Safe | Search memories | none |
 | `memory_forget` | Safe | Delete a memory | none |
@@ -152,13 +154,38 @@ Replaces the agent's task list for the current request. The terminal and web UI 
 |---|---|---|
 | `items` | array | Items with `content` and `status` (`pending`, `in_progress` or `completed`) |
 
+## Project
+
+### `project_index`
+
+Reads the [project index](Project-context#the-project-index), `.malac/index.md`, kept current from the files. The system prompt tells the agent to start here before searching broadly.
+
+| Argument | Type | Meaning |
+|---|---|---|
+| `section` | string | `overview`, `tree`, `docs`, `symbols`, `notes` or `all`. Without arguments: the overview and tree. |
+| `path` | string | Only entries under this path prefix |
+| `query` | string | Paths, symbols and headings containing this text, case-insensitive |
+| `note` | string | One line for the Notes section, for the next session: where something lives, how parts connect |
+| `rebuild` | bool | Regenerate the index from scratch |
+
+Outside a repository, or with `[context] index = false`, there is no index and the tool says so.
+
+### `skill`
+
+Loads a [skill](Writing-agent-types-skills-and-commands#skills) listed in the system prompt: its instructions, with paths filled in, and the list of its files. From then on the agent's `bash` commands have `SKILL_DIR` set to the skill's folder.
+
+| Argument | Type | Meaning |
+|---|---|---|
+| `name` | string | The skill's name as listed, for example `ponytail:ponytail-review` |
+| `arguments` | string | Arguments for the skill's `$ARGUMENTS` |
+
 ## Memory
 
 See [Memory](Memory).
 
 | Tool | Arguments |
 |---|---|
-| `memory_save` | `name` (short kebab-case id), `description` (one line), `content`, `scope` (`global` or `project`) |
+| `memory_save` | `name` (short kebab-case id), `description` (one line), `content`, `scope` (`global` or `project`), `kind` (for project memories: `command`, `convention`, `gotcha`, `decision` or `note`, the section of `.malac/MALAC.md` it is listed under) |
 | `memory_search` | `query`, `limit` (default 5) |
 | `memory_forget` | `name`, `scope` |
 
@@ -183,8 +210,10 @@ See [Configure malac by asking](Configure-malac-by-asking).
 
 | Tool | Arguments |
 |---|---|
-| `malac_settings` | `show` (`config`, `reference`, `models` or `status`), `use_model` |
-| `malac_configure` | `action` (`set`, `unset`, `set_api_key`, `remove_api_key`, `install_update`), `file` (`user` or `project`), `key`, `value`, `provider`, `api_key` |
+| `malac_settings` | `show` (`config`, `reference`, `models`, `status`, `context` or `plugins`), `use_model` |
+| `malac_configure` | `action` (`set`, `unset`, `set_api_key`, `remove_api_key`, `install_update`, `marketplace_add`, `marketplace_remove`, `marketplace_update`, `plugin_install`, `plugin_enable`, `plugin_disable`, `plugin_uninstall`, `plugin_update`), `file` (`user` or `project`), `key`, `value`, `provider`, `api_key`, `source` (for `marketplace_add`), `plugin` (a plugin or marketplace name) |
+
+Enabling a plugin that runs code asks you, even in autopilot.
 
 ## MCP tools
 

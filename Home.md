@@ -26,6 +26,7 @@ malac is opinionated: it is built around its author's workflow and changes whene
 - [Tutorial 4: Long-term memory with Milvus](Tutorial-4-Long-term-memory-with-Milvus): Run Milvus in Docker, configure embeddings, and watch malac save and recall memories across sessions.
 - [Tutorial 5: Running malac unattended](Tutorial-5-Running-malac-unattended): Use autopilot with deny rules, run malac in CI with JSON output, and review the session afterwards.
 - [Tutorial 6: Customizing malac](Tutorial-6-Customizing-malac): Write an agent type and a skill, connect MCP servers, and change settings by asking malac.
+- [Tutorial 7: Running malac on a server](Tutorial-7-Running-malac-on-a-server): Install malac on a Linux server, pair your Mac with its daemon over SSH, and drive the agents from the terminal UI and a phone.
 
 ## Using malac
 
@@ -37,11 +38,15 @@ malac is opinionated: it is built around its author's workflow and changes whene
 - [Permissions and autopilot](Permissions-and-autopilot): Permission modes, allow and deny rules, and what autopilot does and does not protect you from.
 - [Subagents](Subagents): How malac delegates work to subagents that run in parallel, and how to watch and steer them.
 - [Memory](Memory): Long-term memory as Markdown files, with optional semantic search and automatic recall through Milvus.
+- [Project context](Project-context): What malac reads about a project before the first prompt, in every agent's format, and what it keeps for the next session.
+- [Plugins and marketplaces](Plugins-and-marketplaces): Install skills, slash commands, agent types, MCP servers and hooks as plugins, in Claude Code's format or the open Agent Plugins one, from any git repository.
 - [Computer and browser control](Computer-and-browser-control): malac-control exposes the desktop and Chrome as MCP tools, with isolated browser profiles.
 - [Web UI](Web-UI): The daemon's web UI - workspaces, tabs, agents, jobs, approvals and every setting, in the browser.
-- [VS Code](VS-Code): The malac extension for VS Code and compatible editors embeds the web UI in an editor panel and adds two commands.
+- [VS Code](VS-Code): The malac extension for VS Code and compatible editors - a native chat panel with the current file as context, plus workspace, jobs, sessions and usage views.
+- [Remote access](Remote-access): Run the agents on a server and drive them from a laptop, a phone or another browser. Devices pair once and get a token of their own.
+- [Mobile (preview)](Mobile-preview): Native malac apps for iPhone and Android. Build them from the repository; they pair with a daemon the same way a laptop does.
 - [MCP servers](MCP-servers): Connect Model Context Protocol servers over stdio, streamable HTTP or WebSocket.
-- [Configure malac by asking](Configure-malac-by-asking): malac can inspect and change its own configuration, store API keys and install updates when you ask.
+- [Configure malac by asking](Configure-malac-by-asking): malac can inspect and change its own configuration, store API keys, manage plugins and install updates when you ask.
 - [Updating](Updating): How malac checks for and installs new releases without interrupting running agents.
 
 ## Reference
@@ -61,8 +66,8 @@ malac is opinionated: it is built around its author's workflow and changes whene
 - [Running models locally](Running-models-locally): Use malac with local models through Ollama or vLLM, including local embeddings for memory.
 - [Vector memory with Milvus](Vector-memory-with-Milvus): Set up semantic memory search and automatic recall with a local Milvus in Docker or with Zilliz Cloud.
 - [Controlling a remote machine](Controlling-a-remote-machine): Run malac-control on a remote machine with a desktop and connect malac to it, to test GUIs and websites there.
-- [Writing agent types and skills](Writing-agent-types-and-skills): Reusable subagent roles, instruction packs for specific tasks, and standing instructions in AGENTS.md.
-- [Security model](Security-model): What protects you when malac runs commands, opens a web UI, or works in a repository you just cloned, and what does not.
+- [Writing agent types, skills and commands](Writing-agent-types-skills-and-commands): Reusable subagent roles, skills with scripts in the Agent Skills format, and slash commands in Claude Code's and Gemini CLI's formats.
+- [Security model](Security-model): What protects you when malac runs commands, serves other devices, installs plugins, or works in a repository you just cloned, and what does not.
 - [Things to know](Things-to-know): Practical notes and frequently asked questions about malac.
 
 ## Project

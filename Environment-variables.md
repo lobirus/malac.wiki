@@ -31,6 +31,9 @@ Commands run by the `bash` tool get:
 | `MALAC` | `1`, so scripts can tell they run under malac |
 | `PAGER` | `cat` |
 | `GIT_PAGER` | `cat` |
+| `SKILL_DIR` | The folder of the [skill](Writing-agent-types-skills-and-commands#skills) the agent loaded last, so its scripts run as `sh "$SKILL_DIR/scripts/x.sh"` |
+
+[Plugin](Plugins-and-marketplaces) hooks run with `CLAUDE_PLUGIN_ROOT`, `CLAUDE_PLUGIN_DATA` and `CLAUDE_PROJECT_DIR`, and stdio MCP servers from Agent Plugins packages get `PLUGIN_ROOT` and `PLUGIN_DATA`.
 
 ## malac-control
 

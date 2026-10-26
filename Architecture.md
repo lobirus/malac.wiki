@@ -21,11 +21,12 @@ Front ends never talk to models or tools directly. Either they create a `Runtime
 - a provider cache (`provider/`), built lazily per provider name,
 - the tool list: built-in tools plus tools from connected MCP servers,
 - `Memory`, the permission `Policy` and the current `Approver`,
-- instruction files, agent types and skills found on disk (`catalog.rs`),
+- the project context (`context/`): instruction files, the docs map, the project index and `.malac/MALAC.md`,
+- the enabled plugins (`plugins/`) with their hooks, and the agent types, skills and slash commands found on disk and in plugins (`catalog.rs`, `commands.rs`),
 - the `EventBus` and the registry of live agents
 - the job table (`jobs.rs`)
 
-Several runtimes can share a `Host`: one sequence counter for their event buses, one job table, and one MCP pool that keys connections by server configuration, so identical servers (the control service included) start once per process. The daemon's tabs are such runtimes..
+Several runtimes can share a `Host`: one sequence counter for their event buses, one job table, and one MCP pool that keys connections by server configuration, so identical servers (the control service included) start once per process. The daemon's tabs are such runtimes.
 
 ## Agents
 
@@ -42,6 +43,12 @@ A turn:
 Subagents are ordinary agents with a `parent` and a `depth`. The `agent_spawn`, `agent_wait`, `agent_send` and `agent_list` tools create and steer them; a semaphore limits how many run at once, and agents at `max_depth` (default 3) do not get the delegation tools. Agents that may delegate see an "Available models" section in their system prompt, with each model's `description`, so they can give each subagent a model that fits its task. Cancelling an agent cancels its whole subtree.
 
 Prompts can carry attachments (`attach.rs`): text files become a fenced block, images image blocks, folders a listing, other files a note.
+
+## Project context and plugins
+
+`context/` gathers what a session knows about its project when its runtime is built: instruction files in every form other agents use (`instructions.rs`, deduplicated and fitted into a budget by priority), a map of the Markdown docs (`docs.rs`), the structural index in `.malac/index.md` (`index.rs`: a gitignore-aware walk, per-language symbol patterns, incremental by modification time, refreshed in a background thread when stale), the knowledge file `.malac/MALAC.md` (`knowledge.rs`), and where the folder sits in its repository. `prompt.rs` turns it into sections of the system prompt, and the same report backs `/context` and `malac context`.
+
+`plugins/` reads the Claude Code and Agent Plugins formats (`manifest.rs`), catalogs (`marketplace.rs`), sources through `git` (`source.rs`) and the state files (`store.rs`); `manage.rs` installs, enables and updates plugins, `hooks.rs` runs hooks, and `builtin.rs` holds the plugins compiled into the binary. When a runtime is built, the enabled plugins' skills, commands and agents join the catalog, their approved MCP servers join the configuration, and their approved hooks go to the agents. In a turn, prompt hooks run before the message is sent, and `PreToolUse` hooks run before the permission check: they may deny a call, change its input, force a question or skip it, and deny rules still win.
 
 ## Jobs
 
@@ -68,7 +75,7 @@ Each tool has a kind: `Safe` (never asks), `Edit` or `Execute`. The mode decides
 
 ## Memory
 
-Markdown files are the source of truth: `~/.malac/memory/*.md` (global) and `<project>/.malac/memory/*.md` (project), each with `name` and `description` frontmatter, plus a generated `MEMORY.md` index. The index is part of every system prompt.
+Markdown files are the source of truth: `~/.malac/memory/*.md` (global) and `<project>/.malac/memory/*.md` (project), each with `name` and `description` frontmatter (project ones also a `kind`), plus a generated index: `MEMORY.md` for global memories, `.malac/MALAC.md` for the project's, grouped by kind. The indexes are part of every system prompt.
 
 When `[memory.vector]` and `[memory.embeddings]` are configured, saving a memory also upserts its embedding into a Milvus collection (through the Milvus REST API, so self-hosted Milvus and Zilliz Cloud both work). Search returns the matching files' current text, so the index can never serve stale content. With `auto_recall`, every prompt is embedded and close matches are attached to it. `malac memory reindex` rebuilds the collection from the files.
 
@@ -93,6 +100,8 @@ Its tools are added without a server prefix (`browser_click`, `computer_screensh
 - **Idle exit.** With no clients, running agents, jobs or pending approvals for `daemon.idle_minutes` (default 120), the daemon exits.
 - **Versions.** The daemon keeps the version it started with. Clients send theirs, and the snapshot flags a mismatch so they can suggest `malac daemon restart`.
 - **Control service.** The daemon connects the control service once at start through the shared MCP pool and reports its state and macOS permissions in the snapshot.
+- **Remote access** (`daemon/access.rs`, `daemon/tunnel.rs`). Each request is local (loopback peer, loopback `Host`, no proxy headers) or remote, and remote ones are refused unless `web.remote` is on. The master token works only locally; other devices pair with a one-time code for a device token, hashed in `~/.malac/devices.json` and revocable, which closes their sockets. A tunnel tool runs as the daemon's child, and its public address joins the pairing links.
+- **Keep-awake** (`daemon/awake.rs`). A task follows the running agents and jobs and holds `caffeinate` (macOS) or `systemd-inhibit` (Linux) while there is work, per `daemon.keep_awake`.
 
 | Command | Runs in |
 |---|---|
@@ -100,12 +109,13 @@ Its tools are added without a server prefix (`browser_click`, `computer_screensh
 | `malac` (full-screen UI) | a daemon client, starting the daemon if needed |
 | `malac --plain` (or `ui.tui = false`) | a daemon client, starting the daemon if needed; in this process when it cannot be reached |
 | `malac web`, the editor extension, the web UI | daemon clients |
+| `malac -C <name>` | a client of the daemon a saved connection names (`connections.rs`); never started from here |
 
 The protocol is summarized in [Protocol](Protocol).
 
 ## Web UI and editor
 
-The daemon serves a single-page UI from the binary; `malac web` starts the daemon if needed and prints or opens its URL. API requests need the token, and requests from this machine must name a loopback host, which blocks DNS rebinding. The VS Code extension starts `malac web --port 0 --json-ready --cwd <folder>`, which prints one JSON line with the URL and token and then stays connected while the panel is open, and embeds the page in a webview.
+The daemon serves a single-page UI from the binary; `malac web` starts the daemon if needed and prints or opens its URL. API requests need a token: the master token on local requests, a device token from pairing otherwise. Remote requests are refused unless remote access is on, which also blocks DNS rebinding; without a token, the page shows a pairing form. The VS Code extension connects to the daemon in `~/.malac/daemon.json`, or starts one with `malac web --port 0 --json-ready --cwd <folder>`. It holds one WebSocket in the extension host, shared by its chat, trees, status bar and notifications; the chat is a webview that talks only to the extension host. **Open Full UI** embeds the web UI in a panel.
 
 ## Updates
 

@@ -8,7 +8,7 @@
 
 **Autopilot means autopilot.** With `-y`, the agent runs commands and edits files without asking. Deny rules still apply, but they are pattern matches, not a sandbox. Use it in repositories you can restore. See [Permissions and autopilot](Permissions-and-autopilot).
 
-**Project config is restricted.** A repository's `.malac/config.toml` cannot set the mode, providers, MCP servers, control service, permissions, memory, web UI, update settings or profiles unless you set `trust_project_config = true`. Cloning a repository is never enough to make malac run its commands. See [Security model](Security-model).
+**Project config is restricted.** A repository's `.malac/config.toml` cannot set the mode, providers, MCP servers, control service, permissions, memory, web UI, remote access, update settings or profiles unless you set `trust_project_config = true`. Cloning a repository is never enough to make malac run its commands. See [Security model](Security-model).
 
 **Your data stays local.** Transcripts are JSONL files in `~/.malac/sessions` and memories are Markdown files, both readable and deletable. Anything you paste into a prompt, including an API key, ends up in that session's transcript. Prefer `api_key_env` or `malac provider add --api-key-stdin`.
 
@@ -16,7 +16,9 @@
 
 **Browsers run in their own profiles.** Each malac browser profile is a separate Chrome data directory under `~/.malac/browser`. Chrome does not allow remote control of your everyday profile, so log in once inside the malac profile, or use `clone_from` to copy an existing profile.
 
-**The web UI is local unless you say otherwise.** It needs the per-run token in the URL. `web.remote = true` (or `malac daemon start --remote`) listens on your network over plain HTTP; use an SSH tunnel or a TLS proxy outside trusted networks.
+**The daemon is local unless you say otherwise.** Its master token works only on its own machine. With remote access on (`web.remote = true` or `malac daemon start --remote`), other devices pair for tokens of their own and connect over plain HTTP unless a tunnel or proxy adds TLS; use SSH, Tailscale or a TLS proxy outside trusted networks. A paired device can do everything you can, so revoke lost ones. See [Remote access](Remote-access).
+
+**Plugins are code.** Hooks and MCP servers from plugins run on your machine with your permissions once you approve them. Read what `malac plugin show` lists before approving, as you would before running a script from the internet. See [Plugins and marketplaces](Plugins-and-marketplaces).
 
 **Updating is safe while agents run.** Binaries are replaced with an atomic rename. Running sessions and the daemon keep their version until you restart them (`malac daemon restart`).
 
@@ -29,6 +31,18 @@
 **Alt shortcuts on macOS** need the Option key to send Meta (a setting in Terminal.app and iTerm2), and the function keys may need <kbd>Fn</kbd>. See [Terminal notes](The-terminal-UI#terminal-notes).
 
 ## Questions
+
+### Can the agents run on a server while I use my laptop?
+
+Yes. Run malac on the server, pair the laptop with `malac remote pair` there and `malac remote add` here, then `malac -C <name>`. Close the laptop and the agents keep working on the server. The [tutorial](Tutorial-7-Running-malac-on-a-server) walks through it over SSH.
+
+### My laptop slept and the agent stopped.
+
+The daemon keeps the machine awake while agents or jobs run, but closing a MacBook's lid still puts it to sleep, unless it runs in clamshell mode. Leave the lid open, or run the agents on a machine that stays on. See [Keeping the machine awake](Workspaces-tabs-and-the-daemon#keeping-the-machine-awake).
+
+### Does malac read my CLAUDE.md or Cursor rules?
+
+Yes, along with `AGENTS.md`, `GEMINI.md`, Copilot's, Windsurf's and Cline's files; a `CLAUDE.md` that only repeats `AGENTS.md` is read once. `/context` shows what was loaded. See [Project context](Project-context).
 
 ### How do I stop everything?
 

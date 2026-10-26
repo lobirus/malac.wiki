@@ -12,10 +12,11 @@ Each tutorial is a complete exercise with the commands to run and the output to 
 | 4 | [Long-term memory with Milvus](Tutorial-4-Long-term-memory-with-Milvus) | Run Milvus in Docker, configure embeddings, save and recall memories | 20 min |
 | 5 | [Running malac unattended](Tutorial-5-Running-malac-unattended) | Use autopilot with deny rules, get `--json` output in CI, and review the session afterwards | 20 min |
 | 6 | [Customizing malac](Tutorial-6-Customizing-malac) | Write an agent type and a skill, add MCP servers, and configure malac by asking it | 20 min |
+| 7 | [Running malac on a server](Tutorial-7-Running-malac-on-a-server) | Install malac on a Linux server, pair your Mac over SSH, and drive the agents from the terminal UI and a phone | 20 min |
 
 ## Before you start
 
-- A terminal on macOS or Linux.
+- A terminal on macOS or Linux, and for tutorial 7 a Linux server you can reach over SSH.
 - An API key for a model provider, or a local model through [Ollama](Running-models-locally). The examples use a gateway at `lora.example.com` with the models `lora/default`, `lora/smart` and `lora/fast`; use your own provider and model names.
 - `git` and `python3` for the example projects.
 

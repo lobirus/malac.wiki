@@ -10,7 +10,7 @@ The agent has three memory tools. None of them asks for permission.
 
 | Tool | What it does |
 |---|---|
-| `memory_save` | Save one fact under a short name, with a one-line description and a scope. Saving an existing name replaces it. |
+| `memory_save` | Save one fact under a short name, with a one-line description and a scope, and for project memories a kind. Saving an existing name replaces it. |
 | `memory_search` | Search memories by meaning, or by keywords when no vector store is configured |
 | `memory_forget` | Delete a memory that turned out to be wrong or obsolete |
 
@@ -23,14 +23,15 @@ You can also just ask: "remember that we deploy on Fridays only", "forget what y
 | Scope | Directory | Follows |
 |---|---|---|
 | `global` | `~/.malac/memory/` | you, in every project |
-| `project` | `<project>/.malac/memory/` | this repository |
+| `project` | `<project>/.malac/memory/` | this repository, and everyone who clones it |
 
-The project root is the nearest directory with `.git`. Each memory is `<name>.md` with frontmatter, and each directory has a generated `MEMORY.md` index:
+The project root is the nearest directory with `.git`. Each memory is `<name>.md` with frontmatter. Global memories are indexed in a generated `~/.malac/memory/MEMORY.md`; project memories have a `kind` (`command`, `convention`, `gotcha`, `decision` or `note`) and are listed by kind in `.malac/MALAC.md`, the project's [knowledge file](Project-context#project-knowledge). Commit `.malac/memory/` and `.malac/MALAC.md`, and what malac learned reaches your other machines and your teammates. A project memory looks like this:
 
 ```markdown
 ---
 name: release-day
 description: Releases go out on Fridays after the 14:00 standup
+kind: convention
 updated: 2026-10-25T12:00:00+00:00
 ---
 
